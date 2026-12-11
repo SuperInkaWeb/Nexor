@@ -1,0 +1,71 @@
+/* -----------------------------------------------------------------------------
+   Simulación 3D (Unity WebGL)
+   ----------------------------------------------------------------------------- */
+.sim-rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--e5); align-items: start; }
+.sim-lienzo { position: relative; aspect-ratio: 16 / 9; background: #0b1b2c; overflow: hidden; }
+.sim-lienzo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+.sim-capa { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--e6); color: #d6e4f0; text-align: center; }
+.sim-capa p { max-width: 560px; margin: 0 auto; line-height: 1.5; }
+.sim-capa .codigo { color: #8fe3f3; white-space: normal; }
+.sim-instrucciones { display: grid; gap: var(--e3); max-width: 600px; }
+.sim-progreso { width: 280px; height: 6px; margin: var(--e3) auto 0; border-radius: 99px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.sim-progreso span { display: block; height: 100%; background: var(--cian); transition: width 0.2s; }
+.sim-vistas { display: flex; flex-wrap: wrap; gap: var(--e2); align-items: center; padding: var(--e3) var(--e5); border-top: 1px solid var(--linea-suave); }
+.sim-vistas .boton { padding: 5px 10px; font-size: var(--t-s); }
+.sim-control { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-s); color: var(--acero); }
+.sim-control select { padding: 4px 6px; }
+.sim-form { display: grid; gap: var(--e3); }
+.sim-dos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); }
+.sim-demo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); padding-top: var(--e3); border-top: 1px dashed var(--linea); }
+.sim-demo select { padding: 5px 6px; font-size: var(--t-s); }
+.sim-demo .boton { padding: 5px 10px; font-size: var(--t-s); }
+.sim-interruptor { display: flex; gap: var(--e3); align-items: flex-start; cursor: pointer; }
+.sim-interruptor input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--primario); }
+.sim-ordenes, .sim-bitacora { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e2); max-height: 320px; overflow-y: auto; }
+.sim-ordenes li { display: grid; gap: 3px; padding: var(--e2) var(--e3); border: 1px solid var(--linea-suave); border-radius: var(--radio-m); background: var(--papel-2); }
+.sim-ordenes li[data-estado="RECHAZADA"] { background: #fff6f5; border-color: #f6d3cf; }
+.sim-ordenes li[data-estado="COMPLETADA"] { background: #f3fbf6; border-color: #cdeedb; }
+.sim-ordenes [data-tono="correcto"] { color: var(--correcto); }
+.sim-ordenes [data-tono="critico"] { color: var(--critico); }
+.sim-ordenes [data-tono="info"] { color: var(--acero); }
+.sim-bitacora { gap: 4px; font-size: var(--t-s); max-height: 240px; }
+.sim-bitacora li[data-tono="critico"] { color: var(--critico); }
+.sim-bitacora li[data-tono="correcto"] { color: #145c37; }
+.sim-bateria { display: inline-block; width: 46px; height: 7px; border-radius: 99px; background: var(--linea); overflow: hidden; vertical-align: middle; }
+.sim-bateria span { display: block; height: 100%; background: var(--correcto); }
+.sim-bateria[data-baja="true"] span { background: var(--critico); }
+@media (max-width: 1280px) { .sim-rejilla { grid-template-columns: 1fr; } }
+.sim-leyenda { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e4); padding: var(--e2) var(--e5) 0; font-size: var(--t-xs); color: var(--acero); }
+.sim-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.sim-leyenda i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+.sim-zonas { display: grid; gap: var(--e3); }
+.sim-zona { display: grid; gap: 4px; }
+.sim-barra { height: 8px; border-radius: 99px; background: var(--linea-suave); overflow: hidden; }
+.sim-barra span { display: block; height: 100%; border-radius: 99px; transition: width 0.4s; }
+.sim-detalle { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--e4); margin: 0; font-size: var(--t-s); }
+.sim-detalle dt { color: var(--acero); }
+.sim-detalle dd { margin: 0; }
+.sim-pestanas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--papel-2); border: 1px solid var(--linea-suave); border-radius: var(--radio-m); }
+.sim-pestanas button { border: 0; background: transparent; padding: 7px 8px; border-radius: 6px; font: inherit; font-size: var(--t-s); color: var(--acero); cursor: pointer; }
+.sim-pestanas button[data-activo="true"] { background: #fff; color: var(--tinta, #0b2533); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.sim-form + .chico, .sim-pestanas + .sim-form { margin-top: 10px; }
+
+/* Recepción de camiones (muelle 4) */
+.sim-fecha { padding: 3px 6px; font-size: var(--t-s); }
+.sim-cupo { display: flex; flex-wrap: wrap; gap: 4px var(--e4); margin-top: var(--e2); color: var(--acero); }
+.sim-cupo [data-justo="true"] { color: var(--critico); }
+.sim-vacio-camiones { display: grid; gap: var(--e2); justify-items: start; margin-top: var(--e3); }
+.sim-camiones { list-style: none; margin: var(--e3) 0 0; padding: 0; display: grid; gap: var(--e3); }
+.sim-camiones > li { display: grid; gap: 5px; padding: var(--e3); border: 1px solid var(--linea-suave); border-left: 4px solid #7030A0; border-radius: var(--radio-m); background: var(--papel-2); }
+.sim-camiones > li[data-fase="COMPLETO"] { border-left-color: var(--correcto); background: #f3fbf6; }
+.sim-camiones > li[data-fase="RECHAZADO"], .sim-camiones > li[data-fase="INTERRUMPIDO"] { border-left-color: var(--critico); }
+.sim-camiones [data-tono="critico"] { color: var(--critico); }
+.sim-plan { display: flex; flex-wrap: wrap; gap: 2px var(--e3); color: var(--acero); }
+.sim-avances { display: grid; gap: 3px; }
+.sim-avance { display: grid; grid-template-columns: 92px 1fr 44px; gap: 6px; align-items: center; }
+.sim-lecturas { display: grid; gap: 2px; color: var(--acero); }
+.sim-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e3); }
+.sim-llega { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3); margin: var(--e3) 0 var(--e2); }
+.sim-boton-camion { background: #7030A0; border-color: #7030A0; font-weight: 600; }
+.sim-boton-camion:hover:not(:disabled) { background: #5c2785; border-color: #5c2785; }
+.sim-llega select { padding: 2px 4px; }

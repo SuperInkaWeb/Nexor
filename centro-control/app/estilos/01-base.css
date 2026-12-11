@@ -1,0 +1,118 @@
+/* =============================================================================
+   Centro de Control · sistema visual v2
+   Herramienta de operación de cadena de frío para varias bodegas.
+   Los estilos están divididos por tema en app/estilos y se cargan en orden
+   desde app/layout.tsx (el orden importa: los posteriores ajustan a los anteriores).
+   - Barra lateral azul petróleo con acentos cian (hielo).
+   - Superficies claras, esquinas suaves, respuesta visible a cada acción.
+   - Un color por zona de temperatura, repetido en mapas, bandas e insignias.
+   ============================================================================= */
+
+:root {
+  /* Base */
+  --fondo: #eef3f9;
+  --papel: #ffffff;
+  --papel-2: #f6f9fc;
+  --tinta: #0e2033;
+  --acero: #5b6c80;
+  --linea: #d9e2ec;
+  --linea-suave: #e9eef4;
+
+  /* Acción */
+  --primario: #1668e3;
+  --primario-hover: #0f55c2;
+  --primario-tenue: #e7f0fd;
+  --cian: #22b8d6;
+
+  /* Barra lateral */
+  --lateral: linear-gradient(170deg, #0f3a60 0%, #0b2540 58%, #091d33 100%);
+  --lateral-texto: #d6e4f0;
+  --lateral-tenue: #8ea6bd;
+
+  /* Zonas */
+  --congelado: #3d6bf5;
+  --congelado-tenue: #e6edfe;
+  --refrigerado: #0fa9a3;
+  --refrigerado-tenue: #dcf5f3;
+  --seco: #d99a2b;
+  --seco-tenue: #fbf0da;
+  --proceso: #6b7c8f;
+  --despacho: #8a5cd6;
+  --caducados: #dc4b3e;
+
+  /* Estados */
+  --critico: #d93b30;
+  --critico-tenue: #fde8e6;
+  --advertencia: #d97f06;
+  --advertencia-tenue: #fdf0dc;
+  --correcto: #1e9e5a;
+  --correcto-tenue: #def5e8;
+  --info: #5b6c80;
+  --info-tenue: #e9eef4;
+  --fefo: #c25e0c;
+
+  /* Tipografía (escala 1.2 sobre 15 px) */
+  --fuente: var(--font-archivo), "Segoe UI", system-ui, sans-serif;
+  --t-xs: 0.75rem;
+  --t-s: 0.8125rem;
+  --t-m: 0.9375rem;
+  --t-l: 1.125rem;
+  --t-xl: 1.5rem;
+  --t-xxl: 2rem;
+
+  /* Espacio, forma y movimiento */
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 16px;
+  --e5: 24px;
+  --e6: 32px;
+  --e7: 48px;
+  --radio: 12px;
+  --radio-m: 8px;
+  --radio-chico: 6px;
+  --sombra: 0 1px 2px rgba(14, 32, 51, 0.05), 0 2px 8px rgba(14, 32, 51, 0.04);
+  --sombra-alta: 0 4px 10px rgba(14, 32, 51, 0.08), 0 12px 28px rgba(14, 32, 51, 0.08);
+  --rapido: 140ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--fuente);
+  font-size: var(--t-m);
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--fondo);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 650; letter-spacing: -0.01em; }
+h1 { font-size: var(--t-xl); font-stretch: 110%; }
+h2 { font-size: var(--t-l); }
+h3 { font-size: var(--t-m); }
+p { margin: 0; }
+
+a { color: var(--primario); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--primario-hover); }
+
+:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; border-radius: 4px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.secundario { color: var(--acero); }
+.chico { font-size: var(--t-s); }
+.num { text-align: right; white-space: nowrap; }
+.codigo { font-stretch: 88%; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+.icono { width: 18px; height: 18px; flex: none; }
+.fila { display: flex; gap: var(--e2); align-items: center; flex-wrap: wrap; }

@@ -1,0 +1,35 @@
+/* -----------------------------------------------------------------------------
+   Pantallas sueltas: ingreso, invitación, registro de bodega
+   ----------------------------------------------------------------------------- */
+.ingreso { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr); }
+.ingreso-arte {
+  background: var(--lateral); color: var(--lateral-texto); padding: var(--e7);
+  display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+}
+.ingreso-arte h1 {
+  font-size: clamp(2.2rem, 4.2vw, 3.6rem); font-stretch: 125%; font-weight: 700;
+  color: #fff; line-height: 1.02; letter-spacing: -0.03em; max-width: 13ch;
+}
+.ingreso-arte p { max-width: 46ch; color: #a9c0d4; margin-top: var(--e4); font-size: var(--t-l); }
+.ingreso-flujo { display: flex; margin-top: var(--e7); font-size: var(--t-s); padding: 0; margin-bottom: 0; }
+.ingreso-flujo li { list-style: none; flex: 1; padding: var(--e3) var(--e3) 0 0; border-top: 3px solid var(--color-zona); color: #c9d7e3; }
+.ingreso-flujo li strong { display: block; color: #fff; }
+.ingreso-acceso {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: var(--e7); gap: var(--e4); max-width: 480px;
+}
+.ingreso-acceso .boton { align-self: flex-start; }
+.pantalla-centro { min-height: 100vh; display: grid; place-items: center; padding: var(--e5); }
+.tarjeta-centro {
+  width: min(520px, 100%); background: var(--papel); border-radius: var(--radio);
+  box-shadow: var(--sombra-alta); padding: var(--e6); display: grid; gap: var(--e4);
+}
+.tarjeta-centro .termometro { height: 44px; }
+
+
+/* Registro de la bodega propia (pantalla «sin bodega») */
+.registro-bodega { display: grid; gap: var(--e3); margin: var(--e4) 0; text-align: left; }
+.registro-bodega-fila { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); }
+.registro-bodega .boton { justify-self: start; }
+@media (max-width: 520px) { .registro-bodega-fila { grid-template-columns: 1fr; } }
+.ingreso-acceso .boton + .boton { margin-top: var(--e3); }

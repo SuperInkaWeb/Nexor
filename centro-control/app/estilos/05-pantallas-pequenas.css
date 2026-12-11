@@ -1,0 +1,26 @@
+/* -----------------------------------------------------------------------------
+   Pantallas pequeñas (tabletas de bodega, celulares)
+   ----------------------------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .rejilla-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .lateral { position: sticky; top: 0; z-index: 30; height: auto; padding: var(--e3); gap: var(--e2); }
+  .boton-menu {
+    display: inline-flex; position: absolute; right: var(--e3); top: var(--e3);
+    background: rgba(255, 255, 255, 0.1); border: 0; color: #fff; border-radius: var(--radio-m); padding: 8px; cursor: pointer;
+  }
+  .lateral:not([data-abierto="true"]) .menu,
+  .lateral:not([data-abierto="true"]) .lateral-pie,
+  .lateral:not([data-abierto="true"]) .selector-empresa { display: none; }
+  .contenido { padding: var(--e5) var(--e4); }
+  .zona { grid-template-columns: 6px 1fr 76px; }
+  .zona .barra { grid-column: 2 / -1; }
+  .ingreso { grid-template-columns: 1fr; }
+  .ingreso-arte, .ingreso-acceso { padding: var(--e6) var(--e5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

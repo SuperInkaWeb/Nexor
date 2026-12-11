@@ -1,0 +1,22 @@
+/* ---------------------------------------------------------------------------
+   Vencimiento por producto
+   --------------------------------------------------------------------------- */
+.grupo-vencimiento {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--e3);
+  margin: 0; padding: var(--e3) var(--e4) var(--e4);
+  border: 1px dashed var(--linea); border-radius: var(--radio-m);
+}
+.grupo-vencimiento legend { padding: 0 6px; font-size: var(--t-s); font-weight: 600; }
+.vencimiento-resumen { display: inline-flex; align-items: center; gap: 8px; }
+.vencimiento-escala { display: inline-flex; border-radius: var(--radio-chico); overflow: hidden; font-variant-numeric: tabular-nums; }
+.vencimiento-escala b { min-width: 34px; padding: 3px 6px; text-align: center; font-size: var(--t-xs); font-weight: 700; }
+.vencimiento-escala b[data-tramo="alerta"]   { background: var(--info-tenue); color: var(--primario); }
+.vencimiento-escala b[data-tramo="fefo"]     { background: var(--advertencia-tenue); color: var(--fefo); }
+.vencimiento-escala b[data-tramo="caducado"] { background: var(--critico-tenue); color: var(--critico); }
+.editor-vencimiento {
+  display: flex; flex-wrap: wrap; gap: var(--e3); align-items: flex-end;
+  padding: var(--e3); background: var(--papel-2); border-radius: var(--radio-m);
+  animation: aparecer 180ms ease-out both;
+}
+.editor-vencimiento .ancho { flex-basis: 100%; margin: 0; }
+.editor-vencimiento-acciones { display: flex; gap: 6px; flex-wrap: wrap; }

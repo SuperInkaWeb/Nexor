@@ -1,0 +1,137 @@
+/* -----------------------------------------------------------------------------
+   Estructura
+   ----------------------------------------------------------------------------- */
+.app {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  min-height: 100vh;
+}
+
+.lateral {
+  background: var(--lateral);
+  color: var(--lateral-texto);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  padding: var(--e5) var(--e3) var(--e4);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.marca {
+  display: flex;
+  gap: var(--e3);
+  align-items: center;
+  padding: 0 var(--e2);
+  color: #fff;
+  text-decoration: none;
+}
+.marca:hover { color: #fff; }
+.marca-nombre { font-weight: 700; font-stretch: 118%; line-height: 1.1; display: block; }
+.marca-sub { font-size: var(--t-xs); color: var(--lateral-tenue); }
+
+.termometro {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  width: 9px;
+  height: 36px;
+  border-radius: 5px;
+  overflow: hidden;
+  flex: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+.termometro span:nth-child(1) { background: var(--congelado); }
+.termometro span:nth-child(2) { background: var(--refrigerado); }
+.termometro span:nth-child(3) { background: var(--seco); }
+
+/* Selector de empresa */
+.selector-empresa { position: relative; }
+.selector-empresa summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  padding: 10px var(--e3);
+  border-radius: var(--radio-m);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: background var(--rapido);
+}
+.selector-empresa summary::-webkit-details-marker { display: none; }
+.selector-empresa summary:hover { background: rgba(255, 255, 255, 0.12); }
+.selector-empresa[aria-disabled="true"] summary { cursor: default; }
+.empresa-inicial {
+  width: 30px; height: 30px; border-radius: 8px; flex: none;
+  display: grid; place-items: center; color: #fff; font-weight: 700; font-size: var(--t-s);
+  background: var(--color-empresa, var(--primario));
+}
+.empresa-nombre { color: #fff; font-weight: 600; font-size: var(--t-s); line-height: 1.2; }
+.empresa-rol { color: var(--lateral-tenue); font-size: var(--t-xs); }
+.selector-lista {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20;
+  background: var(--papel); color: var(--tinta); border-radius: var(--radio-m);
+  box-shadow: var(--sombra-alta); padding: 6px; display: grid; gap: 2px;
+}
+.selector-lista button {
+  display: flex; align-items: center; gap: var(--e3); width: 100%;
+  padding: 8px 10px; border: 0; border-radius: var(--radio-chico); background: none;
+  font: inherit; font-size: var(--t-s); color: var(--tinta); text-align: left; cursor: pointer;
+}
+.selector-lista button:hover, .selector-lista button[aria-current="true"] { background: var(--primario-tenue); }
+
+.menu { display: flex; flex-direction: column; gap: 2px; }
+.menu-grupo { font-size: var(--t-xs); color: var(--lateral-tenue); padding: var(--e3) var(--e3) var(--e1); }
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  padding: 8px var(--e3);
+  border-radius: var(--radio-m);
+  color: var(--lateral-texto);
+  text-decoration: none;
+  font-size: var(--t-m);
+  transition: background var(--rapido), color var(--rapido), transform var(--rapido);
+}
+.menu a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.menu a:active { transform: scale(0.98); }
+.menu a[aria-current="page"] {
+  background: rgba(34, 184, 214, 0.16);
+  color: #fff;
+  box-shadow: inset 3px 0 0 var(--cian);
+}
+.menu a[aria-current="page"] .icono { color: var(--cian); }
+.menu-texto { flex: 1; }
+.menu-contador {
+  min-width: 22px; padding: 0 7px; border-radius: 11px;
+  background: var(--critico); color: #fff; font-size: var(--t-xs); font-weight: 700; text-align: center;
+}
+.menu-contador[data-tono="advertencia"] { background: var(--advertencia); }
+
+.lateral-pie {
+  margin-top: auto;
+  padding: var(--e3);
+  border-radius: var(--radio-m);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: var(--t-s);
+}
+.lateral-pie strong { display: block; color: #fff; font-weight: 600; }
+.lateral-pie span { color: var(--lateral-tenue); }
+.lateral-pie a { color: #a8d8ff; display: inline-flex; gap: 6px; align-items: center; margin-top: var(--e2); }
+
+.boton-menu { display: none; }
+
+.contenido { min-width: 0; padding: var(--e6) var(--e6) calc(var(--e7) + 56px); max-width: 1480px; }
+
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--e4);
+  margin-bottom: var(--e5);
+  flex-wrap: wrap;
+}
+.encabezado p { color: var(--acero); margin-top: var(--e1); max-width: 72ch; }
+.encabezado-empresa { color: var(--primario); font-weight: 600; font-size: var(--t-s); margin-bottom: 2px; }
