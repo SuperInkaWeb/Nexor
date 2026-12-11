@@ -1,0 +1,39 @@
+{
+  "name": "centro-control-bodega",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Centro de control de bodega de cadena de frío: inventario, ubicaciones, alertas e historial para AMR, AGV y brazo clasificador.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "db:migrar": "node scripts/migrar.mjs",
+    "db:demo": "node scripts/migrar.mjs --demo",
+    "db:pruebas": "node scripts/migrar.mjs --pruebas",
+    "prueba:api": "TSX_TSCONFIG_PATH=pruebas/api/tsconfig.json tsx pruebas/api/api.prueba.mts"
+  },
+  "dependencies": {
+    "@auth0/nextjs-auth0": "^4.13.0",
+    "@neondatabase/serverless": "^1.0.2",
+    "ai": "^7.0.0",
+    "jose": "^6.0.0",
+    "next": "^16.0.10",
+    "nodemailer": "^7.0.10",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/nodemailer": "^7.0.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
