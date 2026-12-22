@@ -53,7 +53,8 @@ export function elegirModelo(): ModeloAsistente {
       nombre,
       // «nexor» = Qwen3 con el adaptador LoRA propio
       qwen3: /qwen-?3|nexor/i.test(nombre),
-      tiempoMs: Number(process.env.IA_PROPIA_TIEMPO) || 45_000,
+      // Nunca más que la duración máxima de la función (300 s) menos un margen
+      tiempoMs: Math.min(Number(process.env.IA_PROPIA_TIEMPO) || 45_000, 280_000),
       opciones: razonamiento ? { "ia-propia": { reasoningEffort: razonamiento } } : undefined,
     };
   }

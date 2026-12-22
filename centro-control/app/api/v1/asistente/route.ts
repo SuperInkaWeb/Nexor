@@ -15,7 +15,9 @@ const pregunta = z.object({
 });
 
 // La IA puede usar varias herramientas antes de responder
-export const maxDuration = 60;
+// Hasta 5 minutos (máximo del plan Hobby): un servidor de IA sin GPU puede tardar
+// más de un minuto en la primera pregunta tras encenderse.
+export const maxDuration = 300;
 
 /**
  * Asistente de bodega con IA: entiende preguntas libres en español y responde con

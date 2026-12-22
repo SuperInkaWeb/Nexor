@@ -27,6 +27,13 @@ export function Asistente({ empresaId }: { empresaId: number }) {
   const [bienvenida, setBienvenida] = useState<Respuesta | null>(null);
   const [texto, setTexto] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  // Si la IA tarda (servidor sin GPU encendiéndose), se avisa en vez de dejar solo los puntos
+  const [demora, setDemora] = useState(false);
+  useEffect(() => {
+    if (!ocupado) return setDemora(false);
+    const t = setTimeout(() => setDemora(true), 8000);
+    return () => clearTimeout(t);
+  }, [ocupado]);
   const registro = useRef<HTMLDivElement>(null);
   const entrada = useRef<HTMLInputElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
@@ -214,6 +221,9 @@ export function Asistente({ empresaId }: { empresaId: number }) {
               <p className="burbuja escribiendo" data-de="asistente" aria-label="Buscando la respuesta">
                 <i /><i /><i />
               </p>
+            )}
+            {ocupado && demora && (
+              <p className="asistente-demora">La IA está revisando el inventario. Si su servidor estaba apagado, la primera respuesta puede tardar uno o dos minutos.</p>
             )}
           </div>
 

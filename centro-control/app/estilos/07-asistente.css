@@ -141,3 +141,6 @@
 .orden-ia-estado { margin: var(--e2) 0 0 !important; font-size: var(--t-xs); font-weight: 600; color: var(--acero); }
 .orden-ia-estado[data-tono="correcto"] { color: var(--correcto); }
 .orden-ia-estado[data-tono="critico"] { color: var(--critico); }
+
+/* Aviso cuando la IA tarda en responder */
+.asistente-demora { margin: 0; padding: 0 var(--e3); font-size: var(--t-xs); color: var(--acero); line-height: 1.45; }

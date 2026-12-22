@@ -71,6 +71,42 @@
 }
 .portada-inicio-texto p { font-size: var(--t-l); line-height: 1.55; color: var(--nx-acero); max-width: 58ch; }
 
+/* Lema con la palabra que rota: bodega de frío, almacén, centro de distribución… */
+.portada-lema {
+  margin-top: clamp(28px, 4vw, 44px); font-size: clamp(1.5rem, 3vw, 2.4rem); line-height: 1.15;
+  font-weight: 800; color: var(--nx-pizarra); letter-spacing: -0.02em;
+}
+.portada-lema + .portada-inicio-texto { margin-top: var(--e5); }
+.portada-rotador { display: inline-grid; vertical-align: bottom; }
+.portada-rotador span {
+  grid-area: 1 / 1; justify-self: start; white-space: nowrap; opacity: 0; transform: translateY(0.4em);
+  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--nx-senal) 70%, transparent) 62%);
+  animation: portada-rotar 10s infinite;
+}
+.portada-rotador span:nth-child(2) { animation-delay: 2.5s; }
+.portada-rotador span:nth-child(3) { animation-delay: 5s; }
+.portada-rotador span:nth-child(4) { animation-delay: 7.5s; }
+@keyframes portada-rotar {
+  0% { opacity: 0; transform: translateY(0.4em); }
+  4%, 22% { opacity: 1; transform: none; }
+  26%, 100% { opacity: 0; transform: translateY(-0.4em); }
+}
+
+/* Cuatro pilares bajo el lema */
+.portada-pilares {
+  list-style: none; margin: clamp(32px, 4vw, 52px) 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e3);
+}
+.portada-pilares li {
+  display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 20px;
+  background: #fff; border: 2px solid var(--nx-pizarra); border-top: 8px solid var(--marca);
+  border-radius: 6px; box-shadow: 4px 4px 0 var(--nx-pizarra);
+  transition: transform var(--rapido), box-shadow var(--rapido);
+}
+.portada-pilares li:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--nx-pizarra); }
+.portada-pilares strong { font-size: var(--t-l); font-weight: 800; line-height: 1.15; }
+.portada-pilares span { font-size: var(--t-m); line-height: 1.45; color: var(--nx-acero); }
+
 /* Cabeza de cada sección */
 .portada-seccion-cabeza { max-width: 62ch; margin-bottom: var(--e6); }
 .portada-seccion-cabeza h2 { font-size: clamp(1.7rem, 3.4vw, 2.7rem); font-weight: 800; line-height: 1.02; }
@@ -139,10 +175,39 @@
 .plano-registro time { display: block; font-size: var(--t-xs); font-stretch: 80%; font-weight: 600; color: var(--nx-acero); }
 
 /* Qué hace: etiquetas de rack con la franja del color que les corresponde */
-.portada-capacidades ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--e6) var(--e5); }
-.portada-capacidades li { border-top: 6px solid var(--marca); padding-top: var(--e4); }
-.portada-capacidades h3 { font-size: var(--t-l); font-weight: 800; }
-.portada-capacidades p { margin-top: var(--e2); color: var(--nx-acero); line-height: 1.55; max-width: 44ch; }
+/* Qué hace Nexor: sección oscura con tarjetas numeradas */
+.portada main > section.portada-capacidades { background: var(--nx-pizarra); color: #fff; position: relative; overflow: hidden; }
+.portada-capacidades::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.portada-capacidades > * { position: relative; }
+.portada-capacidades .portada-seccion-cabeza p { color: #b9c5cd; }
+.portada-antetitulo {
+  display: inline-block; margin-bottom: var(--e3); padding: 4px 10px; border-radius: 3px;
+  background: var(--nx-senal); color: var(--nx-pizarra); font-size: 0.75rem; font-weight: 800;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.portada-capacidades ul {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--e4);
+}
+.portada-capacidades li { grid-column: span 2; }
+.portada-capacidades li:nth-child(4), .portada-capacidades li:nth-child(5) { grid-column: span 3; }
+.portada-capacidades li {
+  display: flex; flex-direction: column; gap: var(--e2); padding: var(--e5);
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
+  border-top: 4px solid var(--marca);
+  transition: transform var(--rapido), background var(--rapido), border-color var(--rapido);
+}
+.portada-capacidades li:hover { transform: translateY(-4px); background: rgba(255,255,255,0.08); border-color: var(--marca); }
+.portada-tarjeta-cabeza { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--e2); }
+.portada-capacidades .portada-icono { color: var(--marca); width: 40px; height: 40px; padding: 8px; border-radius: 8px; background: color-mix(in srgb, var(--marca) 18%, transparent); }
+.portada-numero { font-size: 2.4rem; font-weight: 800; line-height: 1; color: rgba(255,255,255,0.14); letter-spacing: -0.03em; }
+.portada-etiqueta { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--marca); filter: brightness(1.35); }
+.portada-capacidades h3 { font-size: clamp(1.15rem, 1.6vw, 1.4rem); font-weight: 800; line-height: 1.15; color: #fff; }
+.portada-capacidades p { color: #b9c5cd; line-height: 1.55; }
 
 /* Recorrido: una secuencia sobre la cinta del piso */
 .portada-recorrido { background: #fff; }
@@ -160,10 +225,29 @@
 .portada-recorrido p { margin-top: var(--e1); color: var(--nx-acero); font-size: var(--t-s); line-height: 1.5; }
 
 /* Sectores */
-.portada-sectores dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; margin: 0; border-top: 2px solid var(--nx-pizarra); }
-.portada-sectores dl > div { padding: var(--e5) var(--e5) var(--e5) 0; border-bottom: 1px solid var(--nx-concreto-2); }
-.portada-sectores dt { font-weight: 800; font-stretch: 125%; font-size: var(--t-l); }
-.portada-sectores dd { margin: var(--e2) 0 0; color: var(--nx-acero); line-height: 1.5; }
+/* Para quién es: sectores en tarjetas y roles del equipo */
+.portada-sectores-lista {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e4);
+}
+.portada-sectores-lista li {
+  display: flex; flex-direction: column; gap: var(--e2); padding: var(--e5);
+  background: #fff; border: 2px solid var(--nx-pizarra); border-radius: 8px;
+  box-shadow: 5px 5px 0 var(--marca);
+  transition: transform var(--rapido), box-shadow var(--rapido);
+}
+.portada-sectores-lista li:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--marca); }
+.portada-sectores-lista .portada-icono { color: var(--marca); }
+.portada-sectores-lista h3 { font-size: var(--t-l); font-weight: 800; line-height: 1.2; }
+.portada-sectores-lista p { color: var(--nx-acero); line-height: 1.5; }
+.portada-roles {
+  margin-top: clamp(40px, 5vw, 64px); padding: var(--e5) var(--e6);
+  background: var(--nx-senal); border-radius: 8px; color: var(--nx-pizarra);
+}
+.portada-roles h3 { font-size: var(--t-l); font-weight: 800; margin-bottom: var(--e4); }
+.portada-roles dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e5); }
+.portada-roles dt { font-weight: 800; }
+.portada-roles dd { margin: 4px 0 0; line-height: 1.45; }
 
 /* Cierre */
 .portada-cierre { background: var(--nx-concreto); border-top: 10px solid transparent; border-image: repeating-linear-gradient(-45deg, var(--nx-senal) 0 14px, var(--nx-pizarra) 14px 28px) 10; }
@@ -180,6 +264,11 @@
   .plano-ordenes button { flex: 1 1 180px; }
   .portada-recorrido ol { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--e6); }
   .portada-recorrido ol::before { display: none; }
+  .portada-pilares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portada-capacidades ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portada-capacidades li, .portada-capacidades li:nth-child(4), .portada-capacidades li:nth-child(5) { grid-column: auto; }
+  .portada-capacidades li:last-child { grid-column: 1 / -1; }
+  .portada-sectores-lista, .portada-roles dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .portada-barra { gap: var(--e3); flex-wrap: wrap; }
@@ -190,8 +279,13 @@
   .plano-lienzo svg { min-width: 760px; }
   .portada-inicio-texto { grid-template-columns: 1fr; }
   .portada-recorrido ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portada-pilares { grid-template-columns: 1fr; }
+  .portada-capacidades ul, .portada-sectores-lista, .portada-roles dl { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .plano-robot, .plano-ocupacion span, .plano-pos rect { transition: none !important; }
   .plano-saliendo { animation: none; }
+  .portada-rotador span { animation: none; }
+  .portada-rotador span:first-child { opacity: 1; transform: none; }
+  .portada-pilares li, .portada-capacidades li, .portada-sectores-lista li { transition: none; }
 }

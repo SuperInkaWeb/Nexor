@@ -88,6 +88,7 @@ No se instala nada pesado en tu computador: los pesos del modelo viven en la nub
 - En Vercel: `IA_PROPIA_URL=https://<usuario>--nexor-ia-cpu-servir.modal.run/v1`, `IA_PROPIA_MODELO=qwen3-4b`, `IA_PROPIA_CLAVE=<la del secreto>`, `IA_PROPIA_TIEMPO=55000`.
 - Por defecto usa 4 núcleos y 8 GB y se apaga a los 2 minutos sin preguntas, para rendir el crédito gratis de Modal sin tarjeta (1 USD al mes, unas 5 horas encendido). Para responder más rápido: `NUCLEOS=8 modal deploy …` (gasta el doble), un modelo más pequeño con `MODELO_HF=Qwen/Qwen3-1.7B-GGUF:Q8_0`, o `APAGADO=10` para que tarde más en apagarse.
 - Antes de usar el chat, abre `https://<usuario>--nexor-ia-cpu-servir.modal.run/health` para encender el servidor.
+- En CPU pon `IA_PROPIA_TIEMPO=240000` (4 minutos): la primera pregunta tras encenderse puede tardar más de un minuto; las siguientes reutilizan lo ya leído y son más rápidas. La ruta del asistente admite hasta 300 s (máximo del plan Hobby de Vercel) y el chat avisa cuando la respuesta tarda.
 
 ### Opción B · Producción: Modal con GPU L4 (vLLM)
 - Pagas por segundo de uso y se apaga sola cuando nadie pregunta. Modal da 30 USD de cómputo gratis al mes, suficiente para un uso ligero.

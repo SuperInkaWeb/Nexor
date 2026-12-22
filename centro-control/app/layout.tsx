@@ -20,7 +20,7 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   title: { default: "Nexor · Centro de control de bodega", template: "%s · Nexor" },
-  description: "Nexor: centro de control de bodegas de cadena de frío. Inventario por lote y ubicación, despacho FEFO, alertas de vencimiento y robots AMR, AGV y brazo clasificador en una sola pantalla.",
+  description: "Nexor: centro de control de bodegas y almacenes. Inventario por lote y ubicación, despacho FEFO, alertas de vencimiento y robots AMR, AGV y brazo clasificador en una sola pantalla.",
   robots: { index: false, follow: false },
 };
 
