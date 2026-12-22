@@ -33,7 +33,7 @@ async function enviar(para: string, asunto: string, texto: string, html: string)
   }
   try {
     await smtp().sendMail({
-      from: { name: process.env.SMTP_REMITENTE || "Centro de Control", address: process.env.SMTP_USUARIO! },
+      from: { name: process.env.SMTP_REMITENTE || "Nexor", address: process.env.SMTP_USUARIO! },
       to: para,
       subject: asunto,
       text: texto,
@@ -58,7 +58,7 @@ function plantilla(cuerpoHtml: string) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #d9e2ec">
 <tr><td style="background:#0f3a60;padding:20px 28px;color:#ffffff;font-size:18px;font-weight:700">
-<span style="display:inline-block;width:8px;height:24px;vertical-align:middle;margin-right:10px;background:linear-gradient(#3d6bf5,#0fa9a3,#d99a2b);border-radius:4px"></span>Centro de Control</td></tr>
+<span style="display:inline-block;width:8px;height:24px;vertical-align:middle;margin-right:10px;background:linear-gradient(#3d6bf5,#0fa9a3,#d99a2b);border-radius:4px"></span>Nexor</td></tr>
 <tr><td style="padding:28px">${cuerpoHtml}</td></tr>
 <tr><td style="padding:16px 28px;background:#f6f9fc;color:#5b6c80;font-size:12px">Bodegas de cadena de frío · Mensaje automático, no respondas a este correo.</td></tr>
 </table></td></tr></table></body></html>`;
@@ -69,7 +69,7 @@ export async function enviarInvitacion(d: {
 }): Promise<ResultadoCorreo> {
   const rol = NOMBRE_ROL[d.rol];
   const vence = new Intl.DateTimeFormat("es-CO", { dateStyle: "long", timeZone: "America/Bogota" }).format(new Date(d.expira));
-  const asunto = `${d.invita} te invitó a ${d.empresa} · Centro de Control`;
+  const asunto = `${d.invita} te invitó a ${d.empresa} · Nexor`;
   const texto = [
     "Hola,",
     "",

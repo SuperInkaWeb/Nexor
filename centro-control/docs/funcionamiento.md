@@ -74,7 +74,8 @@ En *Caducados*, **Trasladar al puesto de caducados** registra de una vez el tras
 
 - Botón redondo abajo a la derecha en todas las pantallas; abre una mini ventana de chat.
 - Responde en español: dónde está un producto o un lote, qué vence pronto (con plazo, zona o cliente), qué despachar primero, qué caducados hay, cuánto espacio libre queda y dónde guardar según la temperatura, cuánto hay, qué reponer, qué estibas tomar para despachar una cantidad, qué hizo un robot y qué tiene cada cliente.
-- **Con IA:** entiende preguntas libres y de seguimiento («¿y en congelados?»). La IA no inventa cifras: solo consulta herramientas de solo lectura de la bodega activa, y la tabla que se muestra es la de esa consulta.
+- **Con IA propia (Qwen3):** entiende preguntas libres y de seguimiento («¿y en congelados?»). La IA no inventa cifras: consulta herramientas de la bodega activa, y la tabla que se muestra es la de esa consulta.
+- **Órdenes con confirmación:** si se le pide mover o despachar una estiba («despacha 40 alas»), la IA deja lista la orden de traslado o salida, ya validada (stock, lote, FEFO, temperatura, capacidad, caducados). La orden solo se registra cuando la persona toca **Confirmar**, y los robots y la Simulación 3D la ejecutan como cualquier movimiento. El rol Consulta no recibe órdenes. Detalle en [ia-propia.md](ia-propia.md).
 - **Respaldo sin IA:** si la IA no está disponible, responde el asistente por reglas y el chat lo indica.
 
 ## 7. Simulación 3D

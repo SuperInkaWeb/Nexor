@@ -123,3 +123,21 @@
 }
 
 .burbuja-modo { margin-top: var(--e2) !important; font-size: var(--t-xs); color: var(--acero); }
+
+/* Orden preparada por la IA: se registra solo al tocar Confirmar */
+.orden-ia {
+  margin-top: var(--e3); padding: var(--e3); border-radius: var(--radio-chico);
+  border: 1px dashed var(--primario); background: var(--primario-tenue);
+}
+.orden-ia[data-estado="confirmada"] { border-style: solid; border-color: var(--correcto); background: var(--correcto-tenue); }
+.orden-ia[data-estado="descartada"] { border-color: var(--linea); background: var(--papel-2); }
+.orden-ia[data-estado="error"] { border-color: var(--critico); background: var(--critico-tenue); }
+.orden-ia-aviso {
+  margin: 0 0 var(--e2) !important; padding: var(--e2); border-radius: var(--radio-chico);
+  background: var(--advertencia-tenue); color: var(--tinta); font-size: var(--t-xs);
+}
+.orden-ia-acciones { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.orden-ia-acciones .boton { padding-block: 6px; font-size: var(--t-xs); }
+.orden-ia-estado { margin: var(--e2) 0 0 !important; font-size: var(--t-xs); font-weight: 600; color: var(--acero); }
+.orden-ia-estado[data-tono="correcto"] { color: var(--correcto); }
+.orden-ia-estado[data-tono="critico"] { color: var(--critico); }

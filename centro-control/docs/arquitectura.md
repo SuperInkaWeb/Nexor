@@ -22,7 +22,7 @@ Navegador (personas)          Robots y equipos           Otras apps con Auth0
           (las reglas de inventario viven en la base)
 ```
 
-Servicios externos: Auth0 (ingreso), Gmail SMTP (invitaciones), Vercel AI Gateway (asistente).
+Servicios externos: Auth0 (ingreso), Gmail SMTP (invitaciones), servidor de IA propio con Qwen3 (asistente; AI Gateway como alternativa).
 
 ## 2. Carpetas
 
@@ -107,8 +107,10 @@ empresas (bodegas) ─┬─< membresias >── usuarios      rol de cada perso
 
 ## 5. Asistente con IA
 
-- `lib/asistente/ia.ts` llama a `generateText` (AI SDK 7) con el modelo `anthropic/claude-haiku-5.5` por Vercel AI Gateway (variable `ASISTENTE_MODELO`), con hasta 6 pasos.
-- La IA solo usa 14 herramientas de **solo lectura** que reutilizan las consultas de `responder.ts`, siempre con la bodega de la sesión. SKU, zonas y ubicaciones se validan contra el catálogo de la bodega.
+- `lib/asistente/ia.ts` llama a `generateText` (AI SDK 7) con hasta 6 pasos. El modelo es **Qwen3 propio** en un servidor compatible con OpenAI (`IA_PROPIA_URL`, ver [ia-propia.md](ia-propia.md)); sin esa variable usa el AI Gateway (`ASISTENTE_MODELO`).
+- El prompt maestro está en `lib/asistente/prompt/` por módulos (identidad, reglas, ejemplos, seguridad) con `VERSION_PROMPT`.
+- La IA usa 14 herramientas de **solo lectura** que reutilizan las consultas de `responder.ts`, siempre con la bodega de la sesión, y `proponer_movimiento`, que valida y deja lista una orden de traslado o salida. La orden se registra solo cuando la persona toca **Confirmar** (`POST /api/v1/movimientos`). SKU, zonas y ubicaciones se validan contra el catálogo de la bodega.
+- Banco de 100 preguntas en `lib/asistente/evaluacion/preguntas.json`; se evalúa con `npm run evaluar:ia`.
 - La tabla y el enlace que ve la persona salen de la última consulta real.
 - Si la IA falla o `ASISTENTE_IA=off`, responde `interpretar.ts` + `responder.ts` (reglas) y la respuesta lleva `modo: "reglas"`.
 
@@ -123,4 +125,5 @@ empresas (bodegas) ─┬─< membresias >── usuarios      rol de cada perso
 | 2026-12-09 | Asistente con IA por AI Gateway, con herramientas de solo lectura y respaldo por reglas |
 | 2026-12-10 | Cada bodega se registra sola; clientes dueños de la mercancía dentro de cada bodega |
 | 2026-12-10 | API propia en Auth0 y `prompt=login` para separar el Centro de Control de PyxisBot |
+| 2026-12-17 | IA propia con Qwen3 (Apache 2.0) en la nube, prompt engineering por módulos y órdenes con confirmación humana |
 | 2026-12-10 | Componentes, estilos y documentación organizados por tema |

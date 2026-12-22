@@ -68,7 +68,7 @@ Los códigos son estables: los equipos deben decidir por `codigo`, no por el tex
 | GET | `/movimientos` | `pagina`, `por_pagina` (≤200), `tipo`, `sku`, `ubicacion`, `dispositivo`, `desde`, `hasta` (AAAA-MM-DD) | Historial paginado |
 | GET | `/movimientos/{id}` | — | Un movimiento |
 | GET | `/asistente` | — | Saludo del asistente con preguntas sugeridas armadas con los datos de la bodega |
-| POST | `/asistente` | — | Asistente de bodega. Cuerpo `{ "pregunta": "¿dónde hay pechuga?", "historial"?: [{ "rol": "persona" \| "asistente", "texto": "…" }] }` (pregunta de 1 a 500 caracteres; hasta 10 mensajes de historial). Responde `{ intencion, texto, tabla?, enlace?, sugerencias, modo }` con datos de la bodega activa; `modo` es `ia` o `reglas` (respaldo cuando la IA no está disponible) |
+| POST | `/asistente` | — | Asistente de bodega. Cuerpo `{ "pregunta": "¿dónde hay pechuga?", "historial"?: [{ "rol": "persona" \| "asistente", "texto": "…" }] }` (pregunta de 1 a 500 caracteres; hasta 10 mensajes de historial). Responde `{ intencion, texto, tabla?, enlace?, sugerencias, modo, propuesta? }` con datos de la bodega activa; `modo` es `ia` o `reglas` (respaldo cuando la IA no está disponible). `propuesta` es una orden de TRASLADO o SALIDA preparada por la IA (`tipo, sku, lote, cantidad, origen, destino?, estiba?, motivo, referencia, advertencias`); no se registra hasta enviarla a `POST /movimientos` |
 
 ### Operación
 

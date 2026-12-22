@@ -20,11 +20,11 @@ export function mensajeDe(e: unknown) {
 /** Texto del correo de invitación (se abre en el programa de correo de quien invita). */
 export function enlaceCorreo(d: { email: string; empresa: string; rol: string; enlace: string; invita: string }) {
   const rol = ROLES.find((r) => r[0] === d.rol)?.[1] ?? d.rol;
-  const asunto = `Invitación al Centro de Control · ${d.empresa}`;
+  const asunto = `Invitación a Nexor · ${d.empresa}`;
   const cuerpo = [
     "Hola,",
     "",
-    `${d.invita} te invitó a ${d.empresa} en el Centro de Control de bodega, con el rol de ${rol}.`,
+    `${d.invita} te invitó a ${d.empresa} en Nexor, el centro de control de bodega, con el rol de ${rol}.`,
     "",
     `1. Abre este enlace: ${d.enlace}`,
     `2. Ingresa o crea tu cuenta usando exactamente este correo: ${d.email}`,

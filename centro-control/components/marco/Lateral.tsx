@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { LogoNexor } from "@/components/marca/LogoNexor";
 import { Icono } from "@/components/ui/Icono";
 import { api } from "@/lib/cliente";
 
@@ -48,11 +49,7 @@ export function Lateral({
   return (
     <aside className="lateral" data-abierto={abierto}>
       <Link href="/tablero" className="marca">
-        <span className="termometro" aria-hidden><span /><span /><span /></span>
-        <span>
-          <span className="marca-nombre">Centro de Control</span>
-          <span className="marca-sub">Bodegas de cadena de frío</span>
-        </span>
+        <LogoNexor tono="oscuro" tamano={36} />
       </Link>
       <button className="boton-menu" onClick={() => setAbierto(!abierto)} aria-expanded={abierto} aria-label="Abrir menú">
         <Icono nombre="menu" />

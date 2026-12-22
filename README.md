@@ -10,7 +10,7 @@ Empaque → banda → Brazo clasificador → AMR (estación de inventario) → Z
 
 | Módulo | Qué hace | Estado |
 |---|---|---|
-| [**Centro de control**](centro-control/) | Bodegas que se registran solas, clientes, inventario por lote y ubicación, vencimientos, asistente con IA y API para los robots | **En línea** · [centro-control-bodega.vercel.app](https://centro-control-bodega.vercel.app) |
+| [**Centro de control**](centro-control/) | Bodegas que se registran solas, clientes, inventario por lote y ubicación, vencimientos, asistente con IA propia (Qwen3) y API para los robots | **En línea** · [centro-control-bodega.vercel.app](https://centro-control-bodega.vercel.app) |
 | [**Simulación 3D (Unity)**](simulacion-unity/) | Gemelo digital de la bodega: los robots ejecutan las órdenes de la página y la escena muestra el inventario real | **v3** · página `/simulacion`, con recepción de camiones |
 | Estación de monitoreo de inventarios | Lee y registra cada estiba al entrar (prioridad alta) | Pendiente |
 | Brazo clasificador | 4 grados de libertad, pinzas para canastas y ventosas para cajas livianas | Pendiente |
@@ -32,6 +32,7 @@ Empaque → banda → Brazo clasificador → AMR (estación de inventario) → Z
 .
 ├── centro-control/      Aplicación web + API (Next.js, Neon, Auth0, Vercel)
 ├── simulacion-unity/    Proyecto Unity 6 (6000.0.38f1) de la simulación 3D; su build WebGL va a centro-control/public/unity
+├── ia-servidor/         Servidor de la IA propia (Qwen3): Modal con GPU u Oracle Always Free
 ├── docs/                Índice de la documentación
 └── .github/workflows/   Pruebas automáticas
 ```

@@ -35,7 +35,7 @@ export default async function Invitacion({ params }: Props) {
           <>
             <div>
               <div className="encabezado-empresa">{inv.empresa}</div>
-              <h1>Te invitaron al Centro de Control</h1>
+              <h1>Te invitaron a Nexor</h1>
             </div>
             <p className="secundario">
               Entrarás como <strong>{NOMBRE_ROL[inv.rol]}</strong>. Usa exactamente el correo <strong>{inv.email}</strong>;

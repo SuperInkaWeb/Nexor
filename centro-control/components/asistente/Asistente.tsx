@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api } from "@/lib/cliente";
-import type { Celda, Respuesta } from "@/lib/asistente/tipos";
+import type { Celda, Propuesta, Respuesta } from "@/lib/asistente/tipos";
 import { Icono } from "@/components/ui/Icono";
 
 type Mensaje =
   | { id: number; de: "persona"; texto: string }
-  | { id: number; de: "asistente"; respuesta: Respuesta }
+  | { id: number; de: "asistente"; respuesta: Respuesta; orden?: EstadoOrden }
   | { id: number; de: "error"; texto: string };
+
+/** Estado de la orden que propuso la IA: solo se registra al confirmar. */
+type EstadoOrden = { estado: "enviando" | "confirmada" | "descartada" | "error"; detalle?: string };
 
 /**
  * Asistente de bodega flotante: un círculo abajo a la derecha que abre una mini
@@ -124,6 +127,32 @@ export function Asistente({ empresaId }: { empresaId: number }) {
     entrada.current?.focus();
   }
 
+  function marcarOrden(id: number, orden: EstadoOrden) {
+    setMensajes((ms) => ms.map((m) => (m.id === id && m.de === "asistente" ? { ...m, orden } : m)));
+  }
+
+  // La persona confirma la orden: se registra con la misma API y validaciones de la
+  // pantalla de Movimientos; los robots y la Simulación 3D la toman desde ahí.
+  async function confirmarOrden(id: number, p: Propuesta) {
+    marcarOrden(id, { estado: "enviando" });
+    try {
+      await api("POST", "/api/v1/movimientos", {
+        tipo: p.tipo,
+        sku: p.sku,
+        lote: p.lote,
+        cantidad: p.cantidad,
+        origen: p.origen,
+        destino: p.destino,
+        estiba: p.estiba,
+        motivo: p.motivo,
+        referencia: p.referencia,
+      });
+      marcarOrden(id, { estado: "confirmada", detalle: p.tipo === "SALIDA" ? "Salida registrada." : `Traslado a ${p.destino} registrado.` });
+    } catch (e) {
+      marcarOrden(id, { estado: "error", detalle: e instanceof Error ? e.message : "No se pudo registrar la orden" });
+    }
+  }
+
   const ultima = [...mensajes].reverse().find((m) => m.de === "asistente") as Extract<Mensaje, { de: "asistente" }> | undefined;
   const sugerencias = ultima?.respuesta.sugerencias ?? [];
 
@@ -135,7 +164,7 @@ export function Asistente({ empresaId }: { empresaId: number }) {
             <span className="asistente-avatar" aria-hidden><Icono nombre="robot" tamano={18} /></span>
             <div>
               <h2>Asistente de bodega</h2>
-              <p>Con IA · datos de la bodega en tiempo real</p>
+              <p>IA propia · datos de la bodega en tiempo real</p>
             </div>
             <div className="asistente-cabeza-acciones">
               {mensajes.length > 1 && (
@@ -164,6 +193,14 @@ export function Asistente({ empresaId }: { empresaId: number }) {
                 <div key={m.id} className="burbuja" data-de="asistente">
                   <TextoRico texto={m.respuesta.texto} />
                   {m.respuesta.tabla && <TablaRespuesta tabla={m.respuesta.tabla} />}
+                  {m.respuesta.propuesta && (
+                    <TarjetaOrden
+                      propuesta={m.respuesta.propuesta}
+                      orden={m.orden}
+                      onConfirmar={() => void confirmarOrden(m.id, m.respuesta.propuesta!)}
+                      onDescartar={() => marcarOrden(m.id, { estado: "descartada" })}
+                    />
+                  )}
                   {m.respuesta.enlace && (
                     <Link className="burbuja-enlace" href={m.respuesta.enlace.href}>{m.respuesta.enlace.texto}</Link>
                   )}
@@ -219,6 +256,35 @@ export function Asistente({ empresaId }: { empresaId: number }) {
         <Icono nombre={abierto ? "cerrar" : "chat"} tamano={26} />
       </button>
     </>
+  );
+}
+
+/** Orden propuesta por la IA con sus botones Confirmar y Descartar. */
+function TarjetaOrden({ propuesta, orden, onConfirmar, onDescartar }: {
+  propuesta: Propuesta;
+  orden?: EstadoOrden;
+  onConfirmar: () => void;
+  onDescartar: () => void;
+}) {
+  const pendiente = !orden || orden.estado === "error";
+  return (
+    <div className="orden-ia" data-estado={orden?.estado ?? "pendiente"}>
+      {propuesta.advertencias.map((a) => (
+        <p key={a} className="orden-ia-aviso">{a}</p>
+      ))}
+      {pendiente && (
+        <div className="orden-ia-acciones">
+          <button type="button" className="boton" onClick={onConfirmar}>
+            Confirmar {propuesta.tipo === "SALIDA" ? "salida" : "traslado"}
+          </button>
+          <button type="button" className="boton" data-variante="secundario" onClick={onDescartar}>Descartar</button>
+        </div>
+      )}
+      {orden?.estado === "enviando" && <p className="orden-ia-estado">Registrando la orden…</p>}
+      {orden?.estado === "confirmada" && <p className="orden-ia-estado" data-tono="correcto">✓ {orden.detalle}</p>}
+      {orden?.estado === "descartada" && <p className="orden-ia-estado">Orden descartada. No se movió nada.</p>}
+      {orden?.estado === "error" && <p className="orden-ia-estado" data-tono="critico">{orden.detalle}</p>}
+    </div>
   );
 }
 

@@ -6,6 +6,7 @@
 - [Arquitectura](../centro-control/docs/arquitectura.md): carpetas, modelo de datos, seguridad y decisiones
 - [Operación](../centro-control/docs/operacion.md): entornos, variables, migraciones, pruebas y publicación
 - [API REST v1](../centro-control/docs/api.md)
+- [IA propia (Qwen3)](../centro-control/docs/ia-propia.md): prompt maestro, órdenes con confirmación, servidor en la nube y evaluación
 - [Historial de cambios](../centro-control/CHANGELOG.md)
 
 ## Simulación 3D

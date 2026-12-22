@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": [
+        "../../*"
+      ],
+      "@neondatabase/serverless": [
+        "../api/mocks/neon.ts"
+      ],
+      "@auth0/nextjs-auth0/server": [
+        "../api/mocks/auth0.ts"
+      ],
+      "server-only": [
+        "../api/mocks/vacio.ts"
+      ],
+      "react": [
+        "../api/mocks/react.ts"
+      ],
+      "next/server": [
+        "../api/mocks/next-server.ts"
+      ],
+      "next/headers": [
+        "../api/mocks/next-headers.ts"
+      ],
+      "nodemailer": [
+        "../api/mocks/nodemailer.ts"
+      ],
+      "jose": [
+        "../api/mocks/jose.ts"
+      ]
+    }
+  }
+}

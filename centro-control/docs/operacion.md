@@ -25,7 +25,12 @@ Las credenciales viven solo en las variables de entorno de Vercel, marcadas como
 | `AUTH0_AUDIENCE` | | Identificador de la API en Auth0; activa los tokens de acceso |
 | `ADMIN_EMAILS` | | Administradores de la plataforma (separados por coma) |
 | `SMTP_USUARIO`, `SMTP_CLAVE`, `SMTP_REMITENTE` | | Gmail y su contraseña de aplicación para las invitaciones |
-| `ASISTENTE_MODELO` | | Modelo del AI Gateway (por defecto `anthropic/claude-haiku-5.5`) |
+| `IA_PROPIA_URL` | | Servidor de IA propio (Qwen3), compatible con OpenAI, terminado en `/v1`. Ver [ia-propia.md](ia-propia.md) |
+| `IA_PROPIA_MODELO` | | Modelo en ese servidor: `qwen3:4b` (Ollama) o `Qwen/Qwen3-4B` (vLLM) |
+| `IA_PROPIA_CLAVE` | | Clave secreta del servidor de IA (Bearer) |
+| `IA_PROPIA_TIEMPO` | | Milisegundos máximos por respuesta (por defecto 45000) |
+| `IA_PROPIA_RAZONAMIENTO` | | `none`, `low`, `medium` o `high`: cuánto razona el modelo antes de responder (por defecto `low` en gpt-oss) |
+| `ASISTENTE_MODELO` | | Modelo del AI Gateway, solo si no hay `IA_PROPIA_URL` (por defecto `anthropic/claude-haiku-5.5`) |
 | `ASISTENTE_IA` | | `off` para usar solo el asistente por reglas |
 | `AI_GATEWAY_API_KEY` | local | Solo fuera de Vercel; en Vercel el AI Gateway usa OIDC |
 
@@ -78,7 +83,11 @@ Las pruebas de la API usan dobles de Neon (psql local), Auth0, IA, jose y correo
 - Verificación en 2 pasos en la cuenta y una *contraseña de aplicación* (Cuenta de Google › Seguridad).
 - `SMTP_USUARIO` y `SMTP_CLAVE` en Vercel. En *Equipo e invitaciones* está el botón **Enviarme un correo de prueba**. Gmail permite unos 500 envíos al día.
 
-**Vercel AI Gateway (asistente)**
+**IA propia del asistente (Qwen3)**
+- Ollama Cloud (`https://ollama.com/v1`, modelo `gpt-oss:20b`), servidor en Modal (GPU) u Oracle Always Free (CPU): ver [ia-propia.md](ia-propia.md).
+- `IA_PROPIA_URL`, `IA_PROPIA_MODELO` e `IA_PROPIA_CLAVE` en Vercel. Evaluación con `npm run evaluar:ia`.
+
+**Vercel AI Gateway (asistente, opcional)**
 - Requiere una tarjeta registrada en el equipo de Vercel (*AI Gateway*) para activar el crédito. Conviene fijar un presupuesto mensual.
 - Mientras no haya crédito, el asistente responde por reglas.
 
@@ -88,6 +97,6 @@ Las pruebas de la API usan dobles de Neon (psql local), Auth0, IA, jose y correo
 |---|---|---|
 | Al ingresar aparece la cuenta de otra página | Sesión compartida de Auth0 | Ya resuelto con `prompt=login`; cerrar sesión y volver a ingresar |
 | «Aún no perteneces a ninguna bodega» | Correo no verificado o sin invitación | Verificar el correo, o registrar la bodega |
-| El chat dice «Respuesta automática sin IA» | Sin crédito o sin conexión con AI Gateway | Revisar el crédito del AI Gateway |
+| El chat dice «Respuesta automática sin IA» | El servidor de IA propio está apagado, arrancando en frío o con otra clave | Revisar el servidor (Modal u Oracle), `IA_PROPIA_URL` e `IA_PROPIA_CLAVE`; con Modal, `MINIMO=1` en horario de operación |
 | Las invitaciones no llegan | Falta `SMTP_CLAVE` o Gmail la rechazó | Probar con el botón de correo de prueba |
 | `401` con un token de Auth0 | Token de otra API o de otro tenant | Pedir el token con la audiencia del Centro de Control |

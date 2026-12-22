@@ -25,7 +25,7 @@ Plataforma web para operar bodegas de cadena de frío. Cada **bodega** se regist
 | Base de datos | PostgreSQL 17 | Neon |
 | Ingreso de personas | Auth0 (`@auth0/nextjs-auth0` v4) con API propia | Auth0 |
 | Ingreso de equipos | Claves `ccb_…` por bodega (hash SHA-256) | Esta app |
-| Asistente | AI SDK 7 + Vercel AI Gateway, con respaldo por reglas | Vercel |
+| Asistente | AI SDK 7 + IA propia Qwen3 (vLLM/Ollama en la nube), con respaldo por reglas | Modal u Oracle Cloud |
 | Correo | Gmail SMTP (invitaciones) | Google |
 
 ## Documentación

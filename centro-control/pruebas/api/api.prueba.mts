@@ -27,6 +27,8 @@ import * as registroBodega from "@/app/api/v1/registro-bodega/route";
 import * as zonasRuta from "@/app/api/v1/zonas/route";
 import * as clientesRuta from "@/app/api/v1/clientes/route";
 import * as clienteRuta from "@/app/api/v1/clientes/[id]/route";
+import * as existenciasRuta from "@/app/api/v1/existencias/route";
+import { consulta } from "@/lib/db";
 
 const B = "http://x/api/v1";
 const g = globalThis as any;
@@ -232,6 +234,72 @@ espera("asistente IA: SKU ajenos o inventados no consultan nada", r.json.data.mo
 gIA.__ia = { herramienta: "contenido_ubicacion", entrada: { codigo: "ZZ-99" }, texto: "Esa ubicación no existe." };
 r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "¿qué hay en ZZ-99?" } });
 espera("asistente IA: ubicación inexistente", r.json.data.modo === "ia" && r.json.data.texto === "Esa ubicación no existe.", r.json);
+
+// Órdenes propuestas por la IA: se validan y quedan listas, pero no se registran solas
+r = await llamar(existenciasRuta.GET, "GET", "/existencias?sku=CG-ALA");
+const ala = r.json.data.find((x: any) => x.zona_codigo === "CG" && x.cantidad > 0);
+const [libreCG] = await consulta<{ codigo: string }>(
+  `SELECT u.codigo FROM ubicaciones u JOIN zonas z ON z.id = u.zona_id
+   WHERE u.empresa_id = $1 AND z.codigo = 'CG' AND u.activo
+     AND NOT EXISTS (SELECT 1 FROM existencias e WHERE e.ubicacion_id = u.id AND e.cantidad > 0)
+   ORDER BY u.codigo LIMIT 1`, [avicola]);
+const [posRF] = await consulta<{ codigo: string }>(
+  `SELECT u.codigo FROM ubicaciones u JOIN zonas z ON z.id = u.zona_id WHERE u.empresa_id = $1 AND z.codigo = 'RF' ORDER BY u.codigo LIMIT 1`, [avicola]);
+gIA.__ia = { herramienta: "proponer_movimiento", entrada: { tipo: "TRASLADO", sku: "cg-ala", origen: ala.ubicacion.toLowerCase(), destino: libreCG.codigo, lote: ala.lote }, texto: "Preparé el traslado; toca **Confirmar**." };
+r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: `pasa las alas de ${ala.ubicacion} a ${libreCG.codigo}` } });
+const prop = r.json.data.propuesta;
+espera("IA: propone un traslado válido con datos reales", r.json.data.intencion === "PROPUESTA" && prop?.tipo === "TRASLADO" && prop.origen === ala.ubicacion && prop.destino === libreCG.codigo && prop.cantidad === ala.cantidad && prop.lote === ala.lote, r.json);
+r = await llamar(existenciasRuta.GET, "GET", `/existencias?ubicacion=${libreCG.codigo}`);
+espera("IA: la propuesta NO mueve nada hasta confirmar", r.json.data.length === 0, r.json.data);
+espera("IA: el prompt maestro trae reglas, ejemplos y seguridad", /REGLAS DE NEGOCIO/.test(gIA.__iaLlamadas!.at(-1)!.instructions) && /SEGURIDAD/.test(gIA.__iaLlamadas!.at(-1)!.instructions) && /puedes preparar órdenes/.test(gIA.__iaLlamadas!.at(-1)!.instructions), "");
+
+gIA.__ia = { herramienta: "proponer_movimiento", entrada: { tipo: "TRASLADO", sku: "CG-ALA", origen: ala.ubicacion, destino: posRF.codigo, lote: ala.lote }, texto: "No se puede." };
+r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "pasa las alas a refrigerados" } });
+espera("IA: congelado a refrigerados → sin propuesta", r.json.data.modo === "ia" && !r.json.data.propuesta, r.json.data);
+gIA.__ia = { herramienta: "proponer_movimiento", entrada: { tipo: "SALIDA", sku: "CG-ALA", origen: ala.ubicacion, lote: ala.lote, cantidad: ala.cantidad + 1 }, texto: "No alcanza." };
+r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "despacha más alas de las que hay" } });
+espera("IA: más cantidad de la disponible → sin propuesta", r.json.data.modo === "ia" && !r.json.data.propuesta, r.json.data);
+gIA.__ia = { herramienta: "proponer_movimiento", entrada: { tipo: "TRASLADO", sku: "CG-HEL-VAI", origen: ala.ubicacion, destino: libreCG.codigo }, texto: "Ese producto no es de esta bodega." };
+r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "mueve el helado" } });
+espera("IA: producto de otra bodega → sin propuesta", r.json.data.modo === "ia" && !r.json.data.propuesta, r.json.data);
+
+// La persona confirma: se registra con la API de movimientos de siempre
+r = await llamar(movs.POST, "POST", "/movimientos", { cuerpo: { tipo: prop.tipo, sku: prop.sku, lote: prop.lote, cantidad: prop.cantidad, origen: prop.origen, destino: prop.destino, estiba: prop.estiba, motivo: prop.motivo, referencia: prop.referencia } });
+espera("confirmar la propuesta registra el traslado", r.estado === 201 && r.json.data.destino === libreCG.codigo && r.json.data.referencia === "ASISTENTE-IA", r.json);
+r = await llamar(existenciasRuta.GET, "GET", `/existencias?ubicacion=${libreCG.codigo}`);
+espera("tras confirmar, la estiba está en el destino", r.json.data.length === 1 && r.json.data[0].sku === "CG-ALA", r.json.data);
+
+// Rol de solo consulta: la IA no prepara órdenes
+r = await llamar(miembro.PATCH, "PATCH", `/miembros/${anaId}`, { cuerpo: { rol: "consulta" }, params: { id: String(anaId) } });
+como("auth0|ana", "ana@bodega.co", "Ana Operaria", true, avicola);
+gIA.__ia = { herramienta: "proponer_movimiento", entrada: { tipo: "TRASLADO", sku: "CG-ALA", origen: libreCG.codigo, destino: ala.ubicacion }, texto: "Tu rol no puede." };
+r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "devuelve las alas" } });
+espera("IA: rol consulta → sin propuesta y el prompt lo sabe", r.json.data.modo === "ia" && !r.json.data.propuesta && /solo consulta/.test(gIA.__iaLlamadas!.at(-1)!.instructions), r.json.data);
+como("auth0|jefe", "jefe@plataforma.co", "Jefe Plataforma", true, avicola);
+r = await llamar(miembro.PATCH, "PATCH", `/miembros/${anaId}`, { cuerpo: { rol: "supervisor" }, params: { id: String(anaId) } });
+
+// Qwen3 propio: el razonamiento interno no llega a la pantalla
+gIA.__ia = { texto: "<think>pensando…</think>Hola, ¿en qué te ayudo?" };
+r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "hola" } });
+espera("IA: se quita el bloque <think> de Qwen3", r.json.data.texto === "Hola, ¿en qué te ayudo?", r.json.data);
+process.env.IA_PROPIA_URL = "https://ia.ejemplo.co/v1";
+process.env.IA_PROPIA_MODELO = "Qwen/Qwen3-4B";
+gIA.__ia = { texto: "Listo." };
+r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "hola" } });
+const conQwen = gIA.__iaLlamadas!.at(-1)! as any;
+espera("IA propia: usa el servidor propio con Qwen3 y apaga el modo de razonamiento", conQwen.instructions.trim().endsWith("/no_think") && conQwen.model?.modelId === "Qwen/Qwen3-4B" && !conQwen.providerOptions, { modelo: conQwen.model?.modelId, fin: conQwen.instructions.slice(-20) });
+process.env.IA_PROPIA_URL = "https://ollama.com/v1";
+process.env.IA_PROPIA_MODELO = "gpt-oss:20b";
+gIA.__ia = { texto: "Listo." };
+r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "hola" } });
+const conOllama = gIA.__iaLlamadas!.at(-1)! as any;
+espera("Ollama Cloud: gpt-oss con razonamiento bajo y sin /no_think", conOllama.model?.modelId === "gpt-oss:20b" && conOllama.providerOptions?.["ia-propia"]?.reasoningEffort === "low" && !conOllama.instructions.trim().endsWith("/no_think"), { modelo: conOllama.model?.modelId, opciones: conOllama.providerOptions });
+process.env.IA_PROPIA_RAZONAMIENTO = "medium";
+r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "hola" } });
+espera("Ollama Cloud: IA_PROPIA_RAZONAMIENTO cambia el nivel", (gIA.__iaLlamadas!.at(-1)! as any).providerOptions?.["ia-propia"]?.reasoningEffort === "medium", "");
+delete process.env.IA_PROPIA_RAZONAMIENTO;
+delete process.env.IA_PROPIA_URL;
+delete process.env.IA_PROPIA_MODELO;
 
 // Sin IA disponible: responde el asistente por reglas
 gIA.__ia = { falla: true };

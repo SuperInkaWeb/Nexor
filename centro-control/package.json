@@ -11,9 +11,11 @@
     "db:migrar": "node scripts/migrar.mjs",
     "db:demo": "node scripts/migrar.mjs --demo",
     "db:pruebas": "node scripts/migrar.mjs --pruebas",
-    "prueba:api": "TSX_TSCONFIG_PATH=pruebas/api/tsconfig.json tsx pruebas/api/api.prueba.mts"
+    "prueba:api": "TSX_TSCONFIG_PATH=pruebas/api/tsconfig.json tsx pruebas/api/api.prueba.mts",
+    "evaluar:ia": "TSX_TSCONFIG_PATH=pruebas/ia/tsconfig.json tsx pruebas/ia/evaluar.mts"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.109",
     "@auth0/nextjs-auth0": "^4.13.0",
     "@neondatabase/serverless": "^1.0.2",
     "ai": "^7.0.0",
