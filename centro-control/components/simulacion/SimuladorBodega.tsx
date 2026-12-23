@@ -10,7 +10,7 @@ import { Icono } from "@/components/ui/Icono";
 import { FormOrdenes, type DatosNueva, type ProductoCat } from "./FormOrdenes";
 import { RecepcionCamiones } from "./RecepcionCamiones";
 import {
-  CAPACIDAD_CAMION, EN_PROCESO, ZONAS_RACK, camionesDelDia, generarAviso, guardarProgramacion, leerProgramacion, nuevoCamion,
+  CAPACIDAD_CAMION, EN_PROCESO, ZONAS_RACK, camionesDelDia, generarAviso, guardarProgramacion, leerProgramacion, nuevoCamion, unirProgramacion,
   type CamionProgramado, type FaseCamion, type ZonaRack,
 } from "@/lib/recepcion";
 
@@ -119,22 +119,63 @@ export function SimuladorBodega({ puedeRegistrar }: { puedeRegistrar: boolean })
   const [zonas, setZonas] = useState<OcupacionZona[]>([]);
   const [seleccion, setSeleccion] = useState<EventoUnity | null>(null);
 
-  // Camiones de recepción programados (se guardan en este navegador)
+  // Camiones de recepción programados: se guardan en la base de datos (así los ven
+  // el equipo y el asistente con IA) y en este navegador como respaldo.
   const [camiones, setCamionesEstado] = useState<CamionProgramado[]>([]);
   const camionesRef = useRef<CamionProgramado[]>([]);
   /** Conteos de la simulación que ya traía el camión antes de reanudar. */
   const baseRef = useRef(new Map<string, number>());
+  const pendienteSubirRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const avisoSyncRef = useRef(false);
+  function fallaSync(e: unknown) {
+    if (avisoSyncRef.current) return;
+    avisoSyncRef.current = true;
+    anotar(`No se pudo guardar la programación de camiones en el servidor (${(e as Error).message}). Queda guardada en este navegador.`, "advertencia");
+  }
+  function subirCamiones() {
+    if (pendienteSubirRef.current) clearTimeout(pendienteSubirRef.current);
+    pendienteSubirRef.current = setTimeout(() => {
+      pendienteSubirRef.current = null;
+      if (!camionesRef.current.length) return;
+      api("PUT", "/api/v1/camiones", { camiones: camionesRef.current })
+        .then(() => { avisoSyncRef.current = false; })
+        .catch(fallaSync);
+    }, 1200);
+  }
   function setCamiones(f: (l: CamionProgramado[]) => CamionProgramado[]) {
-    camionesRef.current = f(camionesRef.current);
+    const antes = camionesRef.current;
+    camionesRef.current = f(antes);
     setCamionesEstado(camionesRef.current);
     guardarProgramacion(camionesRef.current);
+    // Los camiones quitados se borran del servidor; los demás se suben juntos
+    const quedan = new Set(camionesRef.current.map((c) => c.id));
+    for (const c of antes) if (!quedan.has(c.id)) api("DELETE", `/api/v1/camiones/${encodeURIComponent(c.id)}`).catch(() => {});
+    subirCamiones();
   }
   function cambiarCamion(id: string, f: (c: CamionProgramado) => Partial<CamionProgramado>) {
     setCamiones((l) => l.map((c) => (c.id === id ? { ...c, ...f(c) } : c)));
   }
   useEffect(() => {
-    camionesRef.current = leerProgramacion();
-    setCamionesEstado(camionesRef.current);
+    let vigente = true;
+    const local = leerProgramacion();
+    camionesRef.current = local;
+    setCamionesEstado(local);
+    const hace7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+    api<{ datos: CamionProgramado }[]>("GET", `/api/v1/camiones?desde=${hace7}`)
+      .then((filas) => {
+        if (!vigente) return;
+        const { lista, soloLocales } = unirProgramacion(filas.map((f) => f.datos), camionesRef.current);
+        camionesRef.current = lista;
+        setCamionesEstado(lista);
+        guardarProgramacion(lista);
+        // Los programados antes en este navegador pasan a la base de datos
+        if (soloLocales.length) api("PUT", "/api/v1/camiones", { camiones: soloLocales }).catch(fallaSync);
+      })
+      .catch(fallaSync);
+    return () => {
+      vigente = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
     const [aviso, setAviso] = useState<{ tono: string; texto: string } | null>(null);

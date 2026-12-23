@@ -47,7 +47,7 @@ npm run dev         # http://localhost:3000
 
 ## 4. Migraciones
 
-- Están en `db/migrations/`, numeradas (`001_…` a `005_…`), y se aplican en orden, una sola vez cada una.
+- Están en `db/migrations/`, numeradas (`001_…` a `006_…`), y se aplican en orden, una sola vez cada una.
 - `npm run db:migrar` aplica solo las pendientes y las anota en la tabla `_migraciones`.
 - Una migración nueva se agrega como archivo nuevo; las ya aplicadas no se editan.
 - Si agrega columnas a una vista, van **al final** (PostgreSQL no permite cambiar el orden con `CREATE OR REPLACE VIEW`).

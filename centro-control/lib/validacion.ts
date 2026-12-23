@@ -227,3 +227,38 @@ export const clienteEdicion = z
   })
   .partial()
   .refine((o) => Object.keys(o).length > 0, "No hay cambios");
+
+// Camiones de recepción programados (simulador y asistente)
+const FASES_CAMION = ["PROGRAMADO", "EN_PATIO", "LLEGANDO", "ATRACADO", "DESCARGANDO", "DESCARGADO", "LIBERADO", "COMPLETO", "RECHAZADO", "INTERRUMPIDO"] as const;
+const camionProgramado = z
+  .object({
+    id: z.string().regex(/^[A-Za-z0-9-]{3,40}$/, "Código de camión no válido"),
+    fecha,
+    hora: z.string().regex(/^\d{2}:\d{2}$/, "Usa el formato HH:MM"),
+    placa: z.string().trim().max(20).default(""),
+    proveedor: z.string().trim().max(120).default(""),
+    fase: z.enum(FASES_CAMION).default("PROGRAMADO"),
+    mezcla: z.object({ CG: z.number().int().min(0).max(99), RF: z.number().int().min(0).max(99), SC: z.number().int().min(0).max(99) }),
+    productos: z
+      .array(
+        z.object({
+          sku: z.string().trim().min(1, "Elige el producto").max(40),
+          producto: z.string().trim().max(160).default(""),
+          estibas: z.number().int("Estibas enteras").min(1, "Al menos 1 estiba").max(99),
+          unidades: z.number().int().min(1).max(10000).optional(),
+          lote: z.string().trim().max(40).optional(),
+          vence: fecha.optional(),
+        }),
+      )
+      .max(60, "Máximo 60 productos por camión")
+      .optional(),
+  })
+  .passthrough()
+  .refine((c) => !c.productos?.length || c.productos.reduce((s, l) => s + l.estibas, 0) === c.mezcla.CG + c.mezcla.RF + c.mezcla.SC, {
+    message: "Las estibas por zona no coinciden con los productos",
+    path: ["mezcla"],
+  });
+
+export const camionesGuardar = z.object({
+  camiones: z.array(camionProgramado).max(200),
+});

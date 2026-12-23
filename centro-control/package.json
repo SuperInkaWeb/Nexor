@@ -12,7 +12,8 @@
     "db:demo": "node scripts/migrar.mjs --demo",
     "db:pruebas": "node scripts/migrar.mjs --pruebas",
     "prueba:api": "TSX_TSCONFIG_PATH=pruebas/api/tsconfig.json tsx pruebas/api/api.prueba.mts",
-    "evaluar:ia": "TSX_TSCONFIG_PATH=pruebas/ia/tsconfig.json tsx pruebas/ia/evaluar.mts"
+    "evaluar:ia": "TSX_TSCONFIG_PATH=pruebas/ia/tsconfig.json tsx pruebas/ia/evaluar.mts",
+    "prueba:plan": "tsx pruebas/plan/plan.prueba.mts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.109",

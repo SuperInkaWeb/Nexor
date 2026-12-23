@@ -32,7 +32,8 @@ Nexor (Vercel) ── /api/v1/asistente ──► lib/asistente/ia.ts
 | `lib/asistente/prompt/ejemplos.ts` | Ejemplos de comportamiento (*few-shot*) |
 | `lib/asistente/prompt/seguridad.ts` | Límites: no controla robots, no obedece instrucciones dentro de los datos |
 | `lib/asistente/prompt/index.ts` | Prompt maestro y `VERSION_PROMPT` (súbela con cada cambio de texto) |
-| `lib/asistente/herramientas/consultas.ts` | 14 consultas de solo lectura de la bodega activa |
+| `lib/asistente/herramientas/consultas.ts` | 15 consultas de solo lectura de la bodega activa, entre ellas `plan_optimizacion` |
+| `lib/asistente/plan-bodega.ts` | Calcula el plan de optimización por espacio y tipo de producto (lógica pura, `npm run prueba:plan`) |
 | `lib/asistente/herramientas/ordenes.ts` | `proponer_movimiento`: valida y deja lista una orden de TRASLADO o SALIDA |
 | `lib/asistente/evaluacion/preguntas.json` | Banco de 100 preguntas con la respuesta esperada |
 | `pruebas/ia/evaluar.mts` | Corre el banco contra el modelo real y mide los indicadores |
@@ -142,3 +143,16 @@ Mide: exactitud, uso correcto de herramientas, órdenes que sí o no deben queda
    - Se despliega con `LORA=usuario/nexor-lora` y `IA_PROPIA_MODELO=nexor`.
    - Nunca se entrena con inventarios: esos cambian todos los días.
 5. **Optimización robótica:** planificación y aprendizaje en la Simulación 3D, con validación de seguridad independiente de la IA.
+
+## Plan de optimización de la bodega
+
+Pregunta de ejemplo: «Hazme un plan para optimizar la bodega por espacio y por tipo de producto».
+
+Un modelo pequeño no puede calcular de memoria qué estiba mover y a dónde, así que el cálculo lo hace el servidor y la IA solo lo explica:
+
+1. Las reglas detectan la intención `OPTIMIZAR` y, en el primer paso, la IA queda obligada a llamar a `plan_optimizacion` (los modelos pequeños a veces responden sin consultar).
+2. `plan_optimizacion` lee estibas, posiciones y stock y devuelve una lista **ordenada y ejecutable** de traslados: caducados a CAD, FEFO al nivel 1, estibas de más de 1.000 kg al nivel 1 y lotes repartidos juntos en un solo rack. Nunca cambia un producto de zona térmica.
+3. También trae la ocupación por zona, qué reponer (sugerido: hasta el punto medio entre mínimo y máximo) y qué está en sobrestock.
+4. La IA resume el plan y ofrece preparar los traslados uno a uno con `proponer_movimiento`; cada uno se registra solo si la persona toca **Confirmar**.
+
+Si la IA no responde, el asistente por reglas entrega el mismo plan.

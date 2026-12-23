@@ -147,6 +147,9 @@ export function RecepcionCamiones(p: Props) {
                 <div className="chico">
                   {n} estibas: {ZONAS_RACK.filter((z) => c.mezcla[z]).map((z) => `${c.mezcla[z]} ${NOMBRE_ZONA[z].toLowerCase()}`).join(" · ")}
                 </div>
+                {c.productos?.length ? (
+                  <div className="chico secundario">{c.productos.map((l) => `${l.producto || l.sku} ×${l.estibas}`).join(" · ")}</div>
+                ) : null}
                 <div className="sim-plan chico">
                   <span>Llega <strong>{plan.llegada}</strong></span>
                   <span>Descarga <strong>{plan.inicioDescarga}–{plan.finDescarga}</strong></span>
@@ -217,6 +220,11 @@ export function RecepcionCamiones(p: Props) {
         <button className="boton" data-variante="secundario" style={{ marginTop: 10 }} onClick={() => setFormulario(true)}>
           <Icono nombre="mas" tamano={16} />Programar otro camión
         </button>
+      )}
+      {!formulario && (
+        <p className="chico secundario" style={{ marginTop: 6 }}>
+          Para indicar los productos que trae cada camión, prográmalo en <a href="/camiones">Operación › Programar camiones</a>.
+        </p>
       )}
     </Panel>
   );

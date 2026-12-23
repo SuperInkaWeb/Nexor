@@ -1,0 +1,22 @@
+/* Programar camiones: filas de productos del camión y resumen de estibas */
+.lineas-camion { display: grid; gap: var(--e2); margin-bottom: var(--e3); }
+.linea-camion {
+  display: grid; gap: var(--e2); align-items: start;
+  grid-template-columns: minmax(220px, 3fr) 90px 110px minmax(110px, 1fr) 150px auto;
+}
+.linea-camion > span { display: grid; gap: 2px; min-width: 0; }
+.linea-camion select, .linea-camion input { width: 100%; }
+.linea-camion.cabecera { font-size: var(--t-xs); color: var(--acero); font-weight: 600; }
+.resumen-camion {
+  display: flex; flex-wrap: wrap; gap: var(--e2) var(--e4); align-items: baseline;
+  padding: var(--e3) var(--e4); border-radius: 10px; background: var(--papel-2);
+}
+.resumen-camion [data-excede] { color: var(--critico); }
+.productos-camion { margin: 0; padding-left: 1.1em; }
+.productos-camion li { margin: 2px 0; }
+
+@media (max-width: 860px) {
+  .linea-camion { grid-template-columns: 1fr 1fr; padding-bottom: var(--e3); border-bottom: 1px solid var(--linea-suave); }
+  .linea-camion > span:first-child { grid-column: 1 / -1; }
+  .linea-camion.cabecera { display: none; }
+}

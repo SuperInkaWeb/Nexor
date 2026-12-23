@@ -10,6 +10,7 @@ import "./estilos/06-productos.css";
 import "./estilos/07-asistente.css";
 import "./estilos/08-simulacion.css";
 import "./estilos/09-portada.css";
+import "./estilos/10-camiones.css";
 
 const archivo = Archivo({
   subsets: ["latin"],

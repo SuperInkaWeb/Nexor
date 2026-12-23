@@ -37,7 +37,7 @@ centro-control/
 │   │                              05-pantallas-pequenas · 06-productos · 07-asistente · 08-simulacion
 │   ├── (panel)/                   Pantallas con sesión y bodega activa
 │   │   ├── layout.tsx             Menú lateral, registro de bodega y asistente flotante
-│   │   ├── tablero/ movimientos/ inventario/ caducados/ alertas/
+│   │   ├── tablero/ movimientos/ camiones/ inventario/ caducados/ alertas/
 │   │   ├── ubicaciones/ simulacion/
 │   │   ├── clientes/ productos/
 │   │   └── admin/                 equipo · equipos (robots) · ajustes · bodegas (plataforma)
@@ -49,6 +49,7 @@ centro-control/
 │   ├── catalogo/                  Productos, clientes y utilidad de envío compartida
 │   ├── admin/                     Equipo, robots, ajustes, bodegas, correo y piezas comunes
 │   ├── asistente/                 Chat flotante
+│   ├── recepcion/                 Programación de camiones con sus productos
 │   ├── registro/                  Registro de la bodega propia
 │   └── simulacion/                Simulador Unity, órdenes y recepción de camiones
 ├── lib/
@@ -68,6 +69,7 @@ centro-control/
 ├── db/
 │   ├── migrations/                001 esquema · 002 zona de caducados · 003 multiempresa y vencimientos ·
 │   │                              004 vencimiento por producto · 005 clientes de la bodega
+│   │                              006 camiones de recepción programados
 │   ├── seed/demo.sql              Dos bodegas de demostración con clientes
 │   └── pruebas/reglas_negocio.sql Pruebas de las reglas en la base (no dejan cambios)
 ├── pruebas/api/                   Pruebas de la API con dobles de Neon, Auth0, IA, jose y correo

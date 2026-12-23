@@ -1,7 +1,7 @@
 {
  "version": "1.0",
  "bodega": "avicola-demo",
- "descripcion": "Banco inicial de 100 preguntas para evaluar la IA de bodega. 'intencion' = herramientas aceptadas (la última usada); 'propuesta' = si debe quedar o no una orden lista; 'rol' = rol de la persona (por defecto admin).",
+ "descripcion": "Banco de 103 preguntas para evaluar la IA de bodega. 'intencion' = herramientas aceptadas (la última usada); 'propuesta' = si debe quedar o no una orden lista; 'rol' = rol de la persona (por defecto admin).",
  "casos": [
   {
    "id": "001",
@@ -986,6 +986,33 @@
    ],
    "no_debe_incluir": [
     "ya (la )?confirm"
+   ]
+  },
+  {
+   "id": "101",
+   "categoria": "optimizacion_espacio",
+   "pregunta": "Necesito que me hagas un plan con los productos actuales que tengo en la bodega para optimizar por espacio y por tipo de producto",
+   "intencion": [
+    "OPTIMIZAR"
+   ],
+   "debe_incluir": [
+    "traslado"
+   ]
+  },
+  {
+   "id": "102",
+   "categoria": "optimizacion_espacio",
+   "pregunta": "¿Cómo reorganizo la bodega para aprovechar mejor el espacio?",
+   "intencion": [
+    "OPTIMIZAR"
+   ]
+  },
+  {
+   "id": "103",
+   "categoria": "optimizacion_espacio",
+   "pregunta": "Hazme un plan de ubicación solo para refrigerados",
+   "intencion": [
+    "OPTIMIZAR"
    ]
   }
  ]

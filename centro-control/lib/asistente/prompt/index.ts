@@ -1,6 +1,6 @@
 import type { Contexto } from "../responder";
 import { identidad } from "./identidad";
-import { CUANDO_NO_RESPONDER, FORMA_RESPUESTA, ORDENES, REGLAS_NEGOCIO } from "./reglas";
+import { CUANDO_NO_RESPONDER, FORMA_RESPUESTA, OPTIMIZACION, ORDENES, REGLAS_NEGOCIO } from "./reglas";
 import { EJEMPLOS } from "./ejemplos";
 import { SEGURIDAD } from "./seguridad";
 
@@ -9,7 +9,7 @@ import { SEGURIDAD } from "./seguridad";
 // Cada cambio de texto sube la versión, que se guarda con los resultados de la
 // evaluación (npm run evaluar:ia) para comparar versiones.
 
-export const VERSION_PROMPT = "1.0.0";
+export const VERSION_PROMPT = "1.2.0";
 
 export function instrucciones(ctx: Contexto, opciones: { qwen3?: boolean; puedeOrdenar?: boolean } = {}) {
   const hoy = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", dateStyle: "full" }).format(new Date());
@@ -28,6 +28,7 @@ export function instrucciones(ctx: Contexto, opciones: { qwen3?: boolean; puedeO
     FORMA_RESPUESTA,
     ORDENES,
     permiso,
+    OPTIMIZACION,
     CUANDO_NO_RESPONDER,
     EJEMPLOS,
     SEGURIDAD,

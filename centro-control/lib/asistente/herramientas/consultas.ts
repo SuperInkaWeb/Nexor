@@ -32,6 +32,8 @@ export function herramientasConsulta(ctx: Contexto, consultas: Respuesta[]) {
       dias: datos.dias,
       cantidad: datos.cantidad,
       hoy: datos.hoy,
+      manana: datos.manana,
+      fecha: datos.fecha,
       lote: datos.lote,
     };
     const r = await ejecutar(ctx, i);
@@ -102,6 +104,16 @@ export function herramientasConsulta(ctx: Contexto, consultas: Respuesta[]) {
           hoy: solo_hoy,
         })(),
     }),
+    camiones_programados: tool({
+      description:
+        "Camiones de recepción programados para llegar a la bodega (hora, placa, proveedor, productos que traen, estibas por zona y estado). " +
+        "Sin fecha muestra los de hoy y los próximos 7 días.",
+      inputSchema: z.object({
+        cuando: z.enum(["hoy", "manana", "proximos"]).optional().describe("hoy, mañana o los próximos 7 días"),
+        fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Un día puntual AAAA-MM-DD"),
+      }),
+      execute: ({ cuando, fecha }) => consultar("CAMIONES", { hoy: cuando === "hoy", manana: cuando === "manana", fecha })(),
+    }),
     plan_despacho: tool({
       description: "Qué estibas tomar para despachar un producto (FEFO y luego FIFO). Sin cantidad devuelve el orden completo.",
       inputSchema: z.object({ sku: z.string(), cantidad: z.number().int().positive().optional() }),
@@ -142,6 +154,14 @@ export function herramientasConsulta(ctx: Contexto, consultas: Respuesta[]) {
         consultas.push(r);
         return paraModelo(r);
       },
+    }),
+    plan_optimizacion: tool({
+      description:
+        "Plan para optimizar la bodega por espacio y por tipo de producto: lista ordenada de traslados (caducados a CAD, FEFO al nivel 1, " +
+        "estibas pesadas al nivel 1, juntar lotes repartidos), ocupación por zona, qué reponer y qué está en sobrestock. " +
+        "Úsala cuando pidan optimizar, reorganizar, acomodar u ordenar la bodega, o un plan de ubicación.",
+      inputSchema: z.object({ zonas: zonas.optional().describe("Solo los traslados que salen de estas zonas") }),
+      execute: ({ zonas: zs }) => consultar("OPTIMIZAR", { zonas: zs })(),
     }),
     resumen_bodega: tool({
       description: "Resumen general: unidades, ocupación de racks, FEFO, caducados pendientes, alertas y movimientos de hoy.",

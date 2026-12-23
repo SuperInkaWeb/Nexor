@@ -41,6 +41,7 @@ El **administrador de la plataforma** (correos en `ADMIN_EMAILS`, con correo ver
 |---|---|---|
 | Operación | Tablero | Indicadores, accesos rápidos, ocupación por zona, alertas y actividad |
 | | Movimientos | Formulario guiado (tipo → producto → lote → ubicación) e historial |
+| | Programar camiones | Camiones que llegan: hora, placa, proveedor y los productos que traen (estibas, lote y vencimiento) |
 | | Inventario | Por producto o por estiba en orden de despacho; filtros por cliente, zona y estado |
 | | Caducados | Estibas por trasladar y las que ya están en el puesto |
 | | Alertas | Alertas activas por gravedad con qué hacer en cada una |
@@ -84,7 +85,7 @@ Gemelo digital en Unity (proyecto en `simulacion-unity/`, build en `public/unity
 
 - Muestra el inventario real: cada estiba en su posición, color por zona o por vencimiento, y detalle con un clic.
 - **Órdenes:** nueva estiba, traslado y salida (por producto con plan FEFO/FIFO o por estiba). Los AMR y AGV las ejecutan y, con *Registrar en el inventario*, cada orden queda en Movimientos con el dispositivo `SIM-UNITY`.
-- **Recepción de camiones · muelle 4:** se programan los camiones del día; al llegar, el AGV de muelle descarga, el pórtico RFID lee cada estiba y se registra la ENTRADA cuando queda en su rack.
+- **Recepción de camiones · muelle 4:** los camiones se programan en *Operación › Programar camiones* con los productos que traen (o en el panel de la simulación, por zona); al llegar, el AGV de muelle descarga, el pórtico RFID lee cada estiba y se registra la ENTRADA cuando queda en su rack.
 
 ## 8. Robots y otras aplicaciones
 

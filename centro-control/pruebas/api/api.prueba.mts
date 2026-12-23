@@ -28,6 +28,8 @@ import * as zonasRuta from "@/app/api/v1/zonas/route";
 import * as clientesRuta from "@/app/api/v1/clientes/route";
 import * as clienteRuta from "@/app/api/v1/clientes/[id]/route";
 import * as existenciasRuta from "@/app/api/v1/existencias/route";
+import * as camionesRuta from "@/app/api/v1/camiones/route";
+import * as camionRuta from "@/app/api/v1/camiones/[id]/route";
 import { consulta } from "@/lib/db";
 
 const B = "http://x/api/v1";
@@ -234,6 +236,19 @@ espera("asistente IA: SKU ajenos o inventados no consultan nada", r.json.data.mo
 gIA.__ia = { herramienta: "contenido_ubicacion", entrada: { codigo: "ZZ-99" }, texto: "Esa ubicación no existe." };
 r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "¿qué hay en ZZ-99?" } });
 espera("asistente IA: ubicación inexistente", r.json.data.modo === "ia" && r.json.data.texto === "Esa ubicación no existe.", r.json);
+gIA.__ia = { herramienta: "plan_optimizacion", entrada: {}, texto: "El plan tiene varios traslados; ¿preparo el primero?" };
+r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "Necesito un plan con los productos actuales para optimizar la bodega por espacio y por tipo de producto" } });
+espera("IA: plan de optimización con la tabla de traslados", r.json.data.modo === "ia" && r.json.data.intencion === "OPTIMIZAR" && r.json.data.tabla?.filas.length > 0, r.json.data);
+const pasoPlan = (gIA.__iaLlamadas!.at(-1)! as any).prepareStep;
+espera("IA: en el primer paso se obliga a usar plan_optimizacion", pasoPlan?.({ stepNumber: 0 })?.toolChoice?.toolName === "plan_optimizacion" && !pasoPlan?.({ stepNumber: 1 })?.toolChoice, "");
+espera("IA: el prompt enseña a explicar el plan", /OPTIMIZAR LA BODEGA/.test(gIA.__iaLlamadas!.at(-1)!.instructions), "");
+gIA.__ia = { texto: "Hola." };
+await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "hola" } });
+espera("IA: sin pregunta de plan no se obliga ninguna herramienta", !(gIA.__iaLlamadas!.at(-1)! as any).prepareStep?.({ stepNumber: 0 })?.toolChoice, "");
+gIA.__ia = { texto: "No tengo información sobre camiones programados para hoy. 🚚" };
+r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "¿Hay camiones programados para hoy?" } });
+espera("IA: camiones obliga camiones_programados en el primer paso", (gIA.__iaLlamadas!.at(-1)! as any).prepareStep?.({ stepNumber: 0 })?.toolChoice?.toolName === "camiones_programados", "");
+espera("IA: si responde datos sin consultar, responden las reglas", r.json.data.modo === "reglas" && r.json.data.intencion === "CAMIONES" && !/No tengo información/.test(r.json.data.texto), r.json.data);
 
 // Órdenes propuestas por la IA: se validan y quedan listas, pero no se registran solas
 r = await llamar(existenciasRuta.GET, "GET", "/existencias?sku=CG-ALA");
@@ -301,6 +316,55 @@ delete process.env.IA_PROPIA_RAZONAMIENTO;
 delete process.env.IA_PROPIA_URL;
 delete process.env.IA_PROPIA_MODELO;
 
+// Camiones de recepción programados: en la base de datos, por bodega, visibles para la IA
+const hoyBog = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
+const camion = (id: string, hora: string, extra: Record<string, unknown> = {}) => ({
+  id, fecha: hoyBog, hora, placa: "TRK-315", proveedor: "Planta de beneficio", fase: "PROGRAMADO",
+  mezcla: { CG: 15, RF: 12, SC: 6 }, estibas: [], descargadas: 0, leidas: 0, guardadas: 0, registradas: [], errores: 0, mensaje: "", lecturas: [], ...extra,
+});
+r = await llamar(camionesRuta.PUT, "PUT", "/camiones", { cuerpo: { camiones: [camion("CAM-PRUEBA-1", "23:59"), camion("CAM-PRUEBA-2", "00:01", { placa: "TRK-100" })] } });
+espera("camiones: se guardan en la base", r.estado === 200 && r.json.data.guardados === 2, r.json);
+r = await llamar(camionesRuta.PUT, "PUT", "/camiones", { cuerpo: { camiones: [camion("CAM-PRUEBA-1", "23:59", { proveedor: "Granja El Roble" })] } });
+r = await llamar(camionesRuta.GET, "GET", `/camiones?desde=${hoyBog}&hasta=${hoyBog}`);
+const c1 = r.json.data.find((c: any) => c.id === "CAM-PRUEBA-1");
+espera("camiones: se listan con su detalle y se actualizan", r.json.data.length === 2 && c1.hora === "23:59" && c1.estibas === 33 && c1.proveedor === "Granja El Roble" && c1.datos.placa === "TRK-315" && r.json.data[0].id === "CAM-PRUEBA-2", r.json.data);
+r = await llamar(camionesRuta.PUT, "PUT", "/camiones", { cuerpo: { camiones: [camion("x", "25:00")] } });
+espera("camiones: datos inválidos → error de validación", r.estado >= 400 && r.estado < 500 && r.json.error?.codigo === "VALIDACION", r.json);
+// Camión con los productos que trae (Operación › Programar camiones)
+const conProductos = camion("CAM-PRUEBA-3", "22:30", {
+  placa: "ABC123", proveedor: "Granja El Roble", mezcla: { CG: 4, RF: 2, SC: 0 },
+  productos: [
+    { sku: "CG-ALA", producto: "Alas de pollo congeladas", estibas: 4, unidades: 10, lote: "L-ROBLE-01" },
+    { sku: "RF-PEC", producto: "Pechuga fresca", estibas: 2, vence: hoyBog },
+  ],
+});
+r = await llamar(camionesRuta.PUT, "PUT", "/camiones", { cuerpo: { camiones: [conProductos] } });
+espera("camiones: se programan con sus productos", r.estado === 200 && r.json.data.guardados === 1, r.json);
+r = await llamar(camionesRuta.GET, "GET", `/camiones?desde=${hoyBog}&hasta=${hoyBog}`);
+const c3 = r.json.data.find((c: any) => c.id === "CAM-PRUEBA-3");
+espera("camiones: guardan los productos, lote y unidades", c3?.estibas === 6 && c3.datos.productos.length === 2 && c3.datos.productos[0].lote === "L-ROBLE-01" && c3.datos.productos[0].unidades === 10 && c3.placa === "ABC123", c3);
+r = await llamar(camionesRuta.PUT, "PUT", "/camiones", { cuerpo: { camiones: [{ ...conProductos, mezcla: { CG: 5, RF: 2, SC: 0 } }] } });
+espera("camiones: estibas por zona distintas a los productos → validación", r.estado === 422 && r.json.error?.codigo === "VALIDACION", r.json);
+r = await llamar(camionesRuta.PUT, "PUT", "/camiones", { cuerpo: { camiones: [{ ...conProductos, mezcla: { CG: 0, RF: 0, SC: 0 }, productos: [{ sku: "RF-PEC", estibas: 0 }] }] } });
+espera("camiones: producto con 0 estibas → validación", r.estado === 422 && r.json.error?.codigo === "VALIDACION", r.json);
+r = await llamar(camionesRuta.PUT, "PUT", "/camiones", { cuerpo: { camiones: [{ ...conProductos, mezcla: { CG: 0, RF: 3, SC: 0 }, productos: [{ sku: "RF-LEC-1L", estibas: 3 }] }] } });
+espera("camiones: producto de otra bodega → 422", r.estado === 422 && r.json.error?.codigo === "PRODUCTO_INVALIDO", r.json);
+r = await llamar(camionRuta.DELETE, "DELETE", "/camiones/CAM-PRUEBA-3", { params: { id: "CAM-PRUEBA-3" } });
+espera("camiones: quitar el camión con productos", r.estado === 200, r.json);
+como("auth0|jefe", "jefe@plataforma.co", "Jefe Plataforma", true, lacteos);
+r = await llamar(camionesRuta.GET, "GET", "/camiones");
+espera("camiones: otra bodega no los ve", r.estado === 200 && !r.json.data.some((c: any) => c.id.startsWith("CAM-PRUEBA")), r.json.data);
+como("auth0|jefe", "jefe@plataforma.co", "Jefe Plataforma", true, avicola);
+
+gIA.__ia = { herramienta: "camiones_programados", entrada: { cuando: "hoy" }, texto: "Hoy llega un camión a las 23:59." };
+r = await llamar(asistente.POST, "POST", "/asistente", { cuerpo: { pregunta: "¿hay camiones programados hoy?" } });
+espera("IA: consulta los camiones programados de hoy", r.json.data.modo === "ia" && r.json.data.intencion === "CAMIONES" && r.json.data.tabla?.filas.length === 2 && /camiones_programados/.test(gIA.__iaLlamadas!.at(-1)!.instructions), r.json.data);
+
+r = await llamar(camionRuta.DELETE, "DELETE", "/camiones/CAM-PRUEBA-2", { params: { id: "CAM-PRUEBA-2" } });
+espera("camiones: quitar uno", r.estado === 200 && r.json.data.eliminado === "CAM-PRUEBA-2", r.json);
+r = await llamar(camionRuta.DELETE, "DELETE", "/camiones/CAM-PRUEBA-2", { params: { id: "CAM-PRUEBA-2" } });
+espera("camiones: quitar uno que no existe → 404", r.estado === 404, r.json);
+
 // Sin IA disponible: responde el asistente por reglas
 gIA.__ia = { falla: true };
 const preguntar = async (pregunta: string) => {
@@ -316,6 +380,10 @@ r = await preguntar("¿Qué productos están próximos a vencer?");
 espera("asistente: próximos a vencer", r.json.data.intencion === "POR_VENCER" && r.json.data.tabla?.filas.length > 0, r.json);
 r = await preguntar("qué vence en los próximos 30 días en refrigerados");
 espera("asistente: vencer con plazo y zona", r.json.data.intencion === "POR_VENCER" && r.json.data.tabla?.filas.every((f: any[]) => Number(f[3]) <= 30), r.json);
+r = await preguntar("¿Hay camiones programados para hoy?");
+espera("asistente: camiones programados (reglas)", r.json.data.intencion === "CAMIONES" && r.json.data.tabla?.filas.length === 1 && /23:59/.test(r.json.data.texto) && /TRK-315/.test(r.json.data.texto), r.json.data);
+r = await preguntar("qué camiones llegan mañana");
+espera("asistente: sin camiones mañana", r.json.data.intencion === "CAMIONES" && /No hay camiones/.test(r.json.data.texto) && /mañana/.test(r.json.data.texto), r.json.data);
 r = await preguntar("¿Hay espacios libres en congelados?");
 espera("asistente: espacios por zona", r.json.data.intencion === "ESPACIOS" && r.json.data.tabla.filas.length === 1 && /posici/.test(r.json.data.texto), r.json);
 r = await preguntar("¿Dónde guardo pechuga fresca?");
@@ -338,6 +406,8 @@ r = await preguntar("¿cómo está la bodega?");
 espera("asistente: resumen", r.json.data.intencion === "RESUMEN" && r.json.data.tabla.filas.length === 6, r.json);
 r = await preguntar("¿qué hay que despachar primero?");
 espera("asistente: FEFO", r.json.data.intencion === "FEFO", r.json);
+r = await preguntar("Necesito que me hagas un plan con los productos actuales que tengo en la bodega para optimizar por espacio y por tipo de producto");
+espera("asistente: plan de optimización (respaldo por reglas)", r.json.data.intencion === "OPTIMIZAR" && /posiciones/.test(r.json.data.texto), r.json.data);
 r = await preguntar("alertas");
 espera("asistente: alertas", r.json.data.intencion === "ALERTAS", r.json);
 r = await preguntar("xyz abc");
