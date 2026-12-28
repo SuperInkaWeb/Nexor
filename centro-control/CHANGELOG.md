@@ -2,6 +2,12 @@
 
 Cambios del Centro de Control por versión. Las fechas son las del despliegue en producción.
 
+## 1.15.0 · 2026-12-23 · El asistente habla del sector de cada bodega
+- Registro y alta de bodegas: el sector se elige de una lista y, con «Otro», aparece un campo para escribirlo.
+- El asistente usa el sector: el saludo lo nombra y los ejemplos son de ese sector (a una bodega de helados ya no se le habla de pechuga) mientras la bodega no tenga productos propios.
+- «¿Qué hay en la bodega?» ya se entiende: lista los productos con existencias (cantidad, estibas, temperatura, vencimiento y estado) o, si la bodega está vacía, explica cómo empezar.
+- Nueva herramienta de la IA `inventario`, obligatoria para esas preguntas; la IA recibe el sector en sus instrucciones.
+
 ## 1.14.1 · 2026-12-23 · La IA siempre consulta antes de responder con datos
 - Camiones, caducados, FEFO, reposición, alertas, resumen y plan de optimización: la IA queda obligada a usar la herramienta correspondiente en su primer paso.
 - Si la pregunta pide datos y la IA responde sin consultar ninguna herramienta, se descarta su texto y responde el asistente por reglas (con datos reales). Queda un aviso en los registros.

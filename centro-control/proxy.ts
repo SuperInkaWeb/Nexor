@@ -7,7 +7,8 @@ import { auth0 } from "@/lib/auth0";
 //    La API (/api/*) responde 401 en JSON por su cuenta, para que los
 //    equipos con API key no reciban redirecciones HTML.
 const PUBLICAS = ["/", "/favicon.ico"];
-const PREFIJOS_PUBLICOS = ["/auth", "/api", "/invitacion"];
+// /marca: logos públicos (los usa la pantalla de inicio de sesión de Auth0)
+const PREFIJOS_PUBLICOS = ["/auth", "/api", "/invitacion", "/marca"];
 
 export async function proxy(request: NextRequest) {
   const respuestaAuth = await auth0.middleware(request);

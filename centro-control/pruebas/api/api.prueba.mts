@@ -31,6 +31,7 @@ import * as existenciasRuta from "@/app/api/v1/existencias/route";
 import * as camionesRuta from "@/app/api/v1/camiones/route";
 import * as camionRuta from "@/app/api/v1/camiones/[id]/route";
 import { consulta } from "@/lib/db";
+import { responder as responderReglas, bienvenida as bienvenidaReglas } from "@/lib/asistente/responder";
 
 const B = "http://x/api/v1";
 const g = globalThis as any;
@@ -408,6 +409,20 @@ r = await preguntar("¿qué hay que despachar primero?");
 espera("asistente: FEFO", r.json.data.intencion === "FEFO", r.json);
 r = await preguntar("Necesito que me hagas un plan con los productos actuales que tengo en la bodega para optimizar por espacio y por tipo de producto");
 espera("asistente: plan de optimización (respaldo por reglas)", r.json.data.intencion === "OPTIMIZAR" && /posiciones/.test(r.json.data.texto), r.json.data);
+r = await preguntar("¿Qué hay en la bodega?");
+espera("asistente: «¿qué hay en la bodega?» lista los productos", r.json.data.intencion === "INVENTARIO" && r.json.data.tabla?.filas.length > 0 && /productos?\*\* con existencias/.test(r.json.data.texto), r.json.data);
+{
+  await consulta("UPDATE empresas SET sector = 'Helados' WHERE id = $1", [frigo]);
+  const vacia = await responderReglas("¿Qué hay en la bodega?", { id: frigo, nombre: "Frigorífico del Norte" });
+  espera("asistente: bodega vacía lo dice y nombra su sector", vacia.intencion === "INVENTARIO" && /está vacía/.test(vacia.texto) && /helados/.test(vacia.texto) && !vacia.tabla, vacia);
+  const duda = await responderReglas("blablá xyz", { id: frigo, nombre: "Frigorífico del Norte" });
+  espera("asistente: los ejemplos son del sector (helados, no pechuga)", /helado/.test(duda.texto) && !/pechuga/.test(duda.texto), duda.texto);
+  const hola = await bienvenidaReglas({ id: frigo, nombre: "Frigorífico del Norte" }, "Andrea");
+  espera("asistente: el saludo nombra el sector", /\(helados\)/.test(hola.texto), hola.texto);
+  await consulta("UPDATE empresas SET sector = 'Panadería artesanal' WHERE id = $1", [frigo]);
+  const otro = await responderReglas("¿Qué hay en la bodega?", { id: frigo, nombre: "Frigorífico del Norte" });
+  espera("asistente: un sector escrito a mano también se usa", /panadería artesanal/.test(otro.texto), otro.texto);
+}
 r = await preguntar("alertas");
 espera("asistente: alertas", r.json.data.intencion === "ALERTAS", r.json);
 r = await preguntar("xyz abc");

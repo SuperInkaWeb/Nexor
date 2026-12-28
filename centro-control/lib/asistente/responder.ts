@@ -9,6 +9,7 @@ import { NOMBRE_FASE, type FaseCamion } from "@/lib/recepcion";
 import type { Existencia, StockProducto } from "@/lib/tipos";
 import { interpretar, type Catalogo, type Interpretacion } from "./interpretar";
 import { planOptimizacion } from "./optimizacion";
+import { datosSector } from "@/lib/sectores";
 import type { Celda, Respuesta, Tono } from "./tipos";
 
 // El asistente responde con datos reales de la empresa activa. Cada intención
@@ -17,7 +18,7 @@ import type { Celda, Respuesta, Tono } from "./tipos";
 const MAX_FILAS = 12;
 const ZONAS_ALMACEN = ["CONGELADO", "REFRIGERADO", "SECO"];
 
-export type Empresa = { id: number; nombre: string };
+export type Empresa = { id: number; nombre: string; sector?: string | null };
 export type Contexto = Catalogo & { empresa: Empresa; nombres: Map<string, string> };
 
 export async function catalogo(empresa: number): Promise<Catalogo> {
@@ -34,8 +35,26 @@ export async function catalogo(empresa: number): Promise<Catalogo> {
 }
 
 export async function contexto(empresa: Empresa): Promise<Contexto> {
-  const cat = await catalogo(empresa.id);
-  return { ...cat, empresa, nombres: new Map(cat.productos.map((p) => [p.sku, p.nombre])) };
+  const [cat, sector] = await Promise.all([
+    catalogo(empresa.id),
+    empresa.sector !== undefined ? Promise.resolve(empresa.sector) : sectorDe(empresa.id),
+  ]);
+  return { ...cat, empresa: { ...empresa, sector }, nombres: new Map(cat.productos.map((p) => [p.sku, p.nombre])) };
+}
+
+async function sectorDe(empresa: number) {
+  return (await unaFila<{ sector: string | null }>(`SELECT sector FROM empresas WHERE id = $1`, [empresa]))?.sector ?? null;
+}
+
+/** Producto y zona para los ejemplos: primero los de la bodega, si no, los típicos de su sector. */
+function ejemplos(ctx: Contexto) {
+  const s = datosSector(ctx.empresa.sector);
+  const zona = ctx.zonas.find((z) => z.nombre.toLowerCase().includes(s.zona.slice(0, 6)));
+  return {
+    producto: ctx.productos[0] ? minuscula(ctx.productos[0].nombre) : s.producto,
+    zona: zona ? minuscula(zona.nombre) : s.zona,
+    sector: s,
+  };
 }
 
 /** Asistente por reglas: entiende la pregunta con el intérprete y responde. */
@@ -66,6 +85,7 @@ export async function ejecutar(ctx: Contexto, i: Interpretacion): Promise<Respue
     case "CONTENIDO_UBICACION": return contenidoUbicacion(ctx, i.ubicacion!);
     case "CONTENIDO_ZONA": return contenidoZona(ctx, i);
     case "RESUMEN": return resumenBodega(ctx);
+    case "INVENTARIO": return inventarioGeneral(ctx);
     case "OPTIMIZAR": return planOptimizacion(ctx, i.zonas);
     case "PRODUCTO_DESCONOCIDO": return productoDesconocido(ctx);
     default: return noEntendido(ctx);
@@ -74,6 +94,7 @@ export async function ejecutar(ctx: Contexto, i: Interpretacion): Promise<Respue
 
 /** Primer mensaje del asistente, con preguntas armadas con los datos de la empresa. */
 export async function bienvenida(empresa: Empresa, nombrePersona: string): Promise<Respuesta> {
+  const sector = datosSector(empresa.sector !== undefined ? empresa.sector : await sectorDe(empresa.id));
   const [conStock, zona, pendientes] = await Promise.all([
     unaFila<{ producto: string }>(
       `SELECT producto FROM v_stock_producto WHERE empresa_id = $1 AND cantidad > 0 ORDER BY cantidad DESC LIMIT 1`, [empresa.id]),
@@ -93,7 +114,8 @@ export async function bienvenida(empresa: Empresa, nombrePersona: string): Promi
   return {
     intencion: "BIENVENIDA",
     texto:
-      `Hola, ${nombrePersona}. Soy el asistente de la bodega de **${empresa.nombre}**. ` +
+      `Hola, ${nombrePersona}. Soy el asistente de la bodega de **${empresa.nombre}**` +
+      (sector.nombre ? ` (${sector.nombre.toLowerCase()}). ` : ". ") +
       "Pregúntame con tus palabras: dónde está un producto, qué está por vencer, cuánto espacio queda, qué despachar o qué movió un robot.",
     sugerencias: sugerencias.slice(0, 5),
   };
@@ -104,31 +126,33 @@ export async function bienvenida(empresa: Empresa, nombrePersona: string): Promi
 // ---------------------------------------------------------------------------
 
 function ayuda(ctx: Contexto): Respuesta {
-  const p = ctx.productos[0]?.nombre ?? "pechuga";
+  const e = ejemplos(ctx);
+  const p = e.producto;
   return {
     intencion: "AYUDA",
     texto: [
       "Puedo responder con los datos de la bodega en este momento:",
-      `• **Ubicaciones**: «¿Dónde hay ${minuscula(p)}?», «¿Qué hay en CG-R01-N1-P01?»`,
+      `• **Inventario**: «¿Qué hay en la bodega?», «¿Dónde hay ${p}?», «¿Qué hay en CG-R01-N1-P01?»`,
       "• **Vencimientos**: «¿Qué vence en los próximos 15 días?», «¿Qué hay que despachar primero?», «¿Qué caducados hay?»",
-      "• **Espacio**: «¿Hay espacios libres en congelados?», «¿Dónde guardo una estiba de …?»",
+      `• **Espacio**: «¿Hay espacios libres en ${e.zona}?», «¿Dónde guardo una estiba de ${p}?»`,
       "• **Stock**: «¿Cuánto hay de …?», «¿Qué hay que reponer?», «¿Cómo está la bodega?»",
       "• **Despacho**: «Despachar 40 de …» te dice qué estibas tomar.",
       "• **Robots e historial**: «¿Qué hizo el AMR-01 hoy?», «Últimos movimientos»",
     ].join("\n"),
-    sugerencias: ["¿Cómo está la bodega?", "¿Qué productos están próximos a vencer?", "¿Hay espacios libres?"],
+    sugerencias: ["¿Qué hay en la bodega?", "¿Qué productos están próximos a vencer?", "¿Hay espacios libres?"],
   };
 }
 
 function noEntendido(ctx: Contexto): Respuesta {
-  const p = ctx.productos[0]?.nombre;
+  const e = ejemplos(ctx);
+  const conProducto = ctx.productos.length > 0 || e.sector.conocido;
   return {
     intencion: "NO_ENTENDIDO",
     texto:
       "No entendí la pregunta. Prueba con el nombre o el código de un producto, una zona o una ubicación, " +
-      "por ejemplo «¿dónde hay pechuga?», «espacios en refrigerados» o «¿qué vence esta semana?».",
+      `por ejemplo ${conProducto ? `«¿dónde hay ${e.producto}?», ` : "«¿qué hay en la bodega?», "}«espacios en ${e.zona}» o «¿qué vence esta semana?».`,
     sugerencias: [
-      p ? `¿Dónde hay ${minuscula(p)}?` : "¿Dónde está un producto?",
+      ctx.productos[0] ? `¿Dónde hay ${e.producto}?` : "¿Qué hay en la bodega?",
       "¿Qué productos están próximos a vencer?",
       "¿Hay espacios libres?",
       "¿Qué puedes hacer?",
@@ -652,6 +676,60 @@ async function contenidoZona(ctx: Contexto, i: Interpretacion): Promise<Respuest
       : undefined,
     enlace: { texto: "Abrir mapa de la zona", href: `/ubicaciones?zona=${i.zonas[0]}` },
     sugerencias: [`¿Hay espacios libres en ${minuscula(ocup[0]?.nombre ?? "la bodega")}?`, "¿Qué vence este mes?"],
+  };
+}
+
+/** «¿Qué hay en la bodega?»: los productos con existencias, o qué hacer si la bodega está vacía. */
+async function inventarioGeneral(ctx: Contexto): Promise<Respuesta> {
+  const filas = await consulta<{
+    sku: string; producto: string; clase_temperatura: string; unidad: string; cantidad: number;
+    estibas: number; cantidad_caducada: number; proximo_vencimiento: string | null; estado: string;
+  }>(
+    `SELECT sku, producto, clase_temperatura::text AS clase_temperatura, unidad, cantidad, estibas,
+            cantidad_caducada, proximo_vencimiento::text AS proximo_vencimiento, estado::text AS estado
+     FROM v_stock_producto WHERE empresa_id = $1 AND (cantidad > 0 OR cantidad_caducada > 0)
+     ORDER BY cantidad DESC, sku`,
+    [ctx.empresa.id],
+  );
+  const s = datosSector(ctx.empresa.sector);
+  if (!filas.length) {
+    const catalogo = ctx.productos.length;
+    return {
+      intencion: "INVENTARIO",
+      texto:
+        `La bodega de **${ctx.empresa.nombre}** está vacía: no hay estibas registradas. ` +
+        (catalogo
+          ? `Tienes ${plural(catalogo, "producto", "productos")} en el catálogo (${ctx.productos.slice(0, 3).map((p) => p.nombre).join(", ")}${catalogo > 3 ? "…" : ""}); entran a la bodega cuando recibes un camión o registras una entrada.`
+          : `Para empezar, crea en **Productos** los productos que guardas (${s.guarda}) y luego registra su entrada o programa un camión de recepción.`),
+      enlace: catalogo ? { texto: "Programar un camión", href: "/camiones" } : { texto: "Crear productos", href: "/productos" },
+      sugerencias: ["¿Hay camiones programados?", "¿Hay espacios libres?", "¿Qué puedes hacer?"],
+    };
+  }
+  const total = filas.reduce((a, f) => a + f.cantidad, 0);
+  const estibas = filas.reduce((a, f) => a + f.estibas, 0);
+  const caducadas = filas.filter((f) => f.cantidad_caducada > 0).length;
+  const temp: Record<string, string> = { CONGELADO: "Congelado", REFRIGERADO: "Refrigerado", SECO: "Seco" };
+  return {
+    intencion: "INVENTARIO",
+    texto:
+      `En la bodega hay **${plural(filas.filter((f) => f.cantidad > 0).length, "producto", "productos")}** con existencias: ` +
+      `**${n(total)} unidades** en ${plural(estibas, "estiba", "estibas")}.` +
+      (filas[0].cantidad > 0 ? ` El que más hay es **${filas[0].producto}** (${n(filas[0].cantidad)} ${filas[0].unidad}).` : "") +
+      (caducadas ? ` ⚠ ${plural(caducadas, "producto tiene", "productos tienen")} unidades caducadas.` : ""),
+    tabla: tabla(
+      ["Producto", "Temperatura", "Cantidad", "Estibas", "Vence primero", "Estado"],
+      filas.map((f) => [
+        { texto: f.producto, href: `/inventario?q=${encodeURIComponent(f.sku)}` },
+        temp[f.clase_temperatura] ?? f.clase_temperatura,
+        `${n(f.cantidad)} ${f.unidad}`,
+        n(f.estibas),
+        f.proximo_vencimiento ? fecha(f.proximo_vencimiento) : "—",
+        { texto: f.estado === "OK" ? "Normal" : f.estado === "BAJO" ? "Bajo mínimo" : f.estado === "AGOTADO" ? "Agotado" : "Sobrestock", tono: f.estado === "OK" ? "correcto" : f.estado === "SOBRESTOCK" ? "info" : "advertencia" },
+      ]),
+      [3],
+    ),
+    enlace: { texto: "Ver inventario", href: "/inventario" },
+    sugerencias: ["¿Qué productos están próximos a vencer?", "¿Qué productos hay que reponer?", "¿Hay espacios libres?"],
   };
 }
 

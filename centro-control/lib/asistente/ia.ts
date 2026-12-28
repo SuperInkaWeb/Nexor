@@ -29,6 +29,7 @@ const HERRAMIENTA_OBLIGADA: Partial<Record<string, string>> = {
   STOCK_BAJO: "stock_bajo",
   ALERTAS: "alertas",
   RESUMEN: "resumen_bodega",
+  INVENTARIO: "inventario",
 };
 
 /** Intenciones que no necesitan datos: la IA puede responderlas sin consultar. */

@@ -7,7 +7,7 @@ import { herramientasConsulta, paraModelo } from "./consultas";
 import { prepararPropuesta } from "./ordenes";
 
 /**
- * Todas las herramientas de la IA: 15 consultas de solo lectura (incluido «plan_optimizacion») y
+ * Todas las herramientas de la IA: 16 consultas de solo lectura (incluido «plan_optimizacion») y
  * «proponer_movimiento», que deja una orden lista para que la persona la confirme.
  * Cada resultado se guarda en `consultas` para mostrar la tabla real en pantalla.
  */

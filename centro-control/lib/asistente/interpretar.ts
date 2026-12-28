@@ -34,6 +34,7 @@ export type Intencion =
   | "CONTENIDO_ZONA"
   | "RESUMEN"
   | "OPTIMIZAR"
+  | "INVENTARIO"
   | "FICHA_PRODUCTO"
   | "PRODUCTO_DESCONOCIDO"
   | "NO_ENTENDIDO";
@@ -234,6 +235,9 @@ export function interpretar(pregunta: string, catalogo: Catalogo): Interpretacio
   const optimizar = tiene(
     /optimiz|reorganiz|reacomod|reubica(r|cion) (la|las|los|el|mi|de la)|slotting|(ordenar|organizar|acomodar|distribuir)( mejor)? (la|mi) bodega|plan de (ubicacion|acomodo|reubicacion|bodega|organizacion|almacenamiento|optimizacion)|aprovechar (mejor )?(el )?espacio|mejor (distribucion|acomodo)|que (debo|tengo que|hay que) (mover|reacomodar|reorganizar)/,
   );
+  const inventarioGeneral = tiene(
+    /que (hay|tengo|tenemos|guardo|guardamos|hay guardado|almaceno|almacenamos)( guardado| almacenado)? en (la |mi |nuestra )?bodega|que (productos|mercancia|referencias) (hay|tengo|tenemos|manejo|manejamos|guardamos)|lista(do)? de productos|que hay en (el )?inventario|^(que hay|inventario|mi inventario)$/,
+  );
   const stock = tiene(/cuant[oa]s?|\bstock\b|existencia|inventario|unidades|kilos|\bkg\b|\btenemos\b|\bhay de\b|disponible|total/);
 
   if (ayuda && !productos.length && !zonas.length) return { ...base, intencion: "AYUDA" };
@@ -245,6 +249,7 @@ export function interpretar(pregunta: string, catalogo: Catalogo): Interpretacio
   const conProductos = { ...base, productos };
 
   if (optimizar) return { ...conProductos, intencion: "OPTIMIZAR" };
+  if (inventarioGeneral && !productos.length && !zonas.length) return { ...base, intencion: "INVENTARIO" };
   if (caducado && !espacios && !vencer) return { ...conProductos, intencion: "CADUCADOS" };
   if (fefo) return { ...conProductos, intencion: "FEFO" };
   if (vencer) return { ...conProductos, intencion: "POR_VENCER" };

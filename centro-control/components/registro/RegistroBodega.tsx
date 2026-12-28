@@ -2,8 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { api, datosFormulario } from "@/lib/cliente";
-
-const SECTORES = ["Lácteos", "Helados", "Avícola", "Cárnicos", "Frutas y verduras", "Pesca y mariscos", "Farmacéutico", "Alimentos procesados", "Multisector", "Otro"];
+import { CampoSector } from "@/components/ui/CampoSector";
 
 /** Quien entra sin bodega registra la suya y queda como administrador (como en PyxisBot). */
 export function RegistroBodega({ habilitado }: { habilitado: boolean }) {
@@ -34,13 +33,7 @@ export function RegistroBodega({ habilitado }: { habilitado: boolean }) {
           <span>NIT <span className="secundario">(opcional)</span></span>
           <input name="nit" maxLength={30} disabled={!habilitado || ocupado} placeholder="900123456-7" />
         </label>
-        <label className="campo">
-          <span>Sector <span className="secundario">(opcional)</span></span>
-          <select name="sector" defaultValue="" disabled={!habilitado || ocupado}>
-            <option value="">Elegir…</option>
-            {SECTORES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </label>
+        <CampoSector deshabilitado={!habilitado || ocupado} />
       </div>
       <p className="chico secundario">
         Se crea tu bodega con las zonas estándar (recepción, congelados, refrigerados, secos, caducados y despacho) y

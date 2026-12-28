@@ -155,6 +155,13 @@ export function herramientasConsulta(ctx: Contexto, consultas: Respuesta[]) {
         return paraModelo(r);
       },
     }),
+    inventario: tool({
+      description:
+        "Qué hay en la bodega: cada producto con existencias (cantidad, estibas, temperatura, próximo vencimiento y estado). " +
+        "Si la bodega está vacía, lo dice y explica cómo empezar. Úsala para «¿qué hay en la bodega?» o «¿qué productos tengo?».",
+      inputSchema: z.object({}),
+      execute: () => consultar("INVENTARIO")(),
+    }),
     plan_optimizacion: tool({
       description:
         "Plan para optimizar la bodega por espacio y por tipo de producto: lista ordenada de traslados (caducados a CAD, FEFO al nivel 1, " +

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, datosFormulario } from "@/lib/cliente";
 import { Icono } from "@/components/ui/Icono";
+import { CampoSector } from "@/components/ui/CampoSector";
 import { mensajeDe, BotonCopiar, enlaceCorreo, type Envio } from "./comun";
 
 // Bodegas de la plataforma (solo el administrador de la plataforma).
@@ -40,7 +41,7 @@ export function FormBodega({ invita }: { invita: string }) {
       >
         <label className="campo" style={{ gridColumn: "span 2" }}><span>Nombre de la bodega</span><input name="nombre" required placeholder="Frigorífico del Norte S.A.S." /></label>
         <label className="campo"><span>NIT</span><input name="nit" placeholder="900.000.000-0" /></label>
-        <label className="campo"><span>Sector</span><input name="sector" placeholder="Avícola, lácteos, cárnicos…" /></label>
+        <CampoSector />
         <label className="campo" style={{ gridColumn: "span 2" }}>
           <span>Correo del gerente o administrador de la bodega</span>
           <input name="email_admin" type="email" placeholder="gerente@empresa.com" />
